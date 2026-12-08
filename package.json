@@ -1,32 +1,37 @@
 {
-  "name": "csmn",
-  "type": "module",
-  "version": "0.1.0",
+  "name": "csmn-community",
+  "version": "1.0.0",
+  "private": true,
   "scripts": {
-    "dev": "npm run index && astro dev --host 127.0.0.1",
-    "build": "npm run index && astro build",
-    "preview": "astro preview",
-    "index": "node scripts/build-search-index.mjs",
-    "migrate:video-metadata": "node scripts/migrate-video-metadata.mjs",
-    "sanity:dev": "sanity dev --host 127.0.0.1 --port 3333",
-    "astro": "astro"
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build --webpack",
+    "start": "next start --hostname 127.0.0.1",
+    "typecheck": "tsc --noEmit",
+    "test": "node --import tsx --test tests/*.test.ts",
+    "studio": "sanity dev --port 3333"
   },
   "dependencies": {
-    "@astrojs/react": "^4.4.2",
-    "@sanity/astro": "^3.2.10",
+    "next": "^16.0.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "@supabase/ssr": "^0.8.0",
+    "@supabase/supabase-js": "^2.80.0",
     "@sanity/client": "^7.14.1",
-    "@sanity/vision": "^3.88.0",
-    "astro": "^5.17.1",
-    "bootstrap": "^5.3.6",
-    "fuse.js": "^7.1.0",
-    "react": "^19.1.0",
-    "react-dom": "^19.1.0",
-    "sanity": "^3.88.0",
-    "sass": "^1.89.0",
-    "styled-components": "^6.4.2"
+    "sanity": "^4.0.0",
+    "styled-components": "^6.1.0",
+    "lucide-react": "^0.468.0",
+    "maplibre-gl": "^5.0.0",
+    "zod": "^4.0.0"
   },
   "devDependencies": {
-    "@types/react": "^19.1.8",
-    "@types/react-dom": "^19.1.6"
+    "typescript": "^5.9.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "tsx": "^4.20.0",
+    "@electric-sql/pglite": "^0.3.0"
+  },
+  "engines": {
+    "node": ">=22.12.0"
   }
 }

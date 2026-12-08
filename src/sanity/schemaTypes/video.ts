@@ -53,7 +53,8 @@ export const video = defineType({
     defineField({
       name: "collection",
       title: "Collection",
-      description: "Choose where this item belongs in the songs & videos library.",
+      description:
+        "Choose where this item belongs in the songs & videos library.",
       type: "string",
       options: {
         list: videoCollectionOptions,

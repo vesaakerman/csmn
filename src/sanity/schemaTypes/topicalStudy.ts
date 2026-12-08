@@ -62,7 +62,8 @@ export const topicalStudy = defineType({
     prepare({ title, date, fileName }) {
       return {
         title: title || "Untitled topical study",
-        subtitle: [date, fileName].filter(Boolean).join(" - ") || "Resource file",
+        subtitle:
+          [date, fileName].filter(Boolean).join(" - ") || "Resource file",
       };
     },
   },

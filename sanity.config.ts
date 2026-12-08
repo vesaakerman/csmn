@@ -1,21 +1,30 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
-import { visionTool } from "@sanity/vision";
-import { schemaTypes } from "./src/sanity/schemaTypes";
-import { structure } from "./src/sanity/structure";
-
-const env = import.meta.env;
-
+import {
+  song,
+  study,
+  communityEvent,
+} from "./src/sanity/schemaTypes/community";
+import { video } from "./src/sanity/schemaTypes/video";
+import { topicalStudy } from "./src/sanity/schemaTypes/topicalStudy";
+import { chineseRecipe } from "./src/sanity/schemaTypes/chineseRecipe";
+import { discoverLifeDate } from "./src/sanity/schemaTypes/discoverLifeDate";
 export default defineConfig({
   name: "csmn",
-  title: "CSMN",
-  projectId: env.PUBLIC_SANITY_PROJECT_ID || env.SANITY_STUDIO_PROJECT_ID || "placeholder",
-  dataset: env.PUBLIC_SANITY_DATASET || env.SANITY_STUDIO_DATASET || "production",
-  plugins: [
-    structureTool({ structure }),
-    visionTool(),
-  ],
+  title: "CSMN Content Studio",
+  basePath: "/admin",
+  projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "unconfigured",
+  dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || "production",
+  plugins: [structureTool()],
   schema: {
-    types: schemaTypes,
+    types: [
+      song,
+      study,
+      communityEvent,
+      video,
+      topicalStudy,
+      chineseRecipe,
+      discoverLifeDate,
+    ],
   },
 });
