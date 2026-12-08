@@ -70,7 +70,7 @@ You can connect Sanity **before** creating Supabase and keep demo members enable
 
 | Existing type                                  | Behavior                                                                             |
 | ---------------------------------------------- | ------------------------------------------------------------------------------------ |
-| `video` in English/Chinese worship collections | Appears as a song; existing title, video URL, description, and tags are read         |
+| `video` in English/Chinese worship collections | Appears as a song; supports the same song metadata fields as new songs              |
 | `topicalStudy`                                 | Appears as a study with its uploaded file                                            |
 | `chineseRecipe`, `discoverLifeDate`            | Preserved in Studio; no destructive migration                                        |
 | New `song`                                     | Adds structured themes, language, author, lyrics, instrumental upload, and video URL |
@@ -80,6 +80,16 @@ You can connect Sanity **before** creating Supabase and keep demo members enable
 Published content is read at request time, so a Netlify rebuild webhook is not needed for each editorial change. Reload/navigate to see newly published material. Current page contents do not receive Sanity live-preview subscriptions. Content IDs are used for favourites; retain IDs when adapting content so existing saves remain valid.
 
 The PDF’s existing songs are examples, not licensed media assets. Add authorised lyrics and music URLs in Studio. Avoid duplicate song documents when migrating worship videos.
+
+### Song metadata and theme filters
+
+In `/admin`, open an existing **Video** in an English/Chinese worship collection, or a new **Song**. Both now provide language, English and Chinese titles, theme checkboxes, songwriter and performer credits, recording duration, lyrics and instrumental audio. Use one Chinese title for the character-count filter. Themes can overlap; leave unknown credits blank.
+
+The December 2026 metadata plan covers 103 existing worship videos. It adds themes, language, English titles and the duration of each linked recording, plus Chinese titles and verified credits where available. Themes are editorial classifications. **Metadata sources** and **Metadata notes** retain the evidence and any uncertainty for editors; they are not shown in the public library. Lyrics and instrumental recordings need to be supplied separately with permission to share them.
+
+The maintenance script uses an additional Editor token named `SANITY_API_WRITE_TOKEN` in `.env.local`. This token is only used by the script; the application continues reading with the Viewer token. It is not needed in Netlify. Never give it a `NEXT_PUBLIC_` prefix.
+
+From the application folder, run `npm run sanity:enrich-songs -- --dry-run` to review the prepared plan, then `npm run sanity:enrich-songs -- --apply` to save it. The script fills missing metadata, preserves existing nonempty fields and document IDs, aborts on unpublished drafts or concurrent changes, and writes before/after backups under the git-ignored `backups/sanity/` directory. Re-running it does not overwrite later editorial changes. The plan is in `scripts/data/song-metadata-2026-12-08.json`; it is not a general importer for future songs.
 
 ## 3. Netlify
 

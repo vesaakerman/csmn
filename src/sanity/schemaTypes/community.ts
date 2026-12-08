@@ -1,12 +1,5 @@
 import { defineField, defineType } from "sanity";
-const themes = [
-  "God’s love",
-  "Worship",
-  "Peace",
-  "My shepherd",
-  "Comforter",
-  "Praise",
-];
+import { songMetadataFields, themeField } from "./songMetadata";
 const common = [
   defineField({
     name: "title",
@@ -31,12 +24,7 @@ const common = [
     initialValue: "en",
     validation: (r) => r.required(),
   }),
-  defineField({
-    name: "themes",
-    type: "array",
-    of: [{ type: "string" }],
-    options: { list: themes },
-  }),
+  themeField(),
   defineField({ name: "author", type: "string", initialValue: "CSMN" }),
   defineField({ name: "description", type: "text", rows: 3 }),
 ];
@@ -45,30 +33,15 @@ export const song = defineType({
   title: "Song",
   type: "document",
   fields: [
-    ...common,
-    defineField({
-      name: "duration",
-      type: "string",
-      description: "Display duration, e.g. 4:17.",
-    }),
-    defineField({
-      name: "lyrics",
-      type: "text",
-      rows: 16,
-      description:
-        "Only publish lyrics you have permission to reproduce. Start each section with its heading and separate sections with a blank line.",
-    }),
+    ...common.filter(
+      (field) => !["language", "themes", "author"].includes(field.name),
+    ),
+    ...songMetadataFields(),
     defineField({
       name: "videoUrl",
       type: "url",
       title: "YouTube or Vimeo URL",
       validation: (r) => r.uri({ scheme: ["https"] }),
-    }),
-    defineField({
-      name: "audio",
-      type: "file",
-      title: "Licensed instrumental audio",
-      options: { accept: "audio/*" },
     }),
   ],
 });

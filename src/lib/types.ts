@@ -15,9 +15,13 @@ export type Resource = {
   id: string;
   kind: "song" | "study";
   title: string;
+  titleEnglish?: string;
+  titleChinese?: string;
   language: "en" | "zh";
   themes: string[];
   author: string;
+  performer?: string;
+  searchTerms?: string;
   description: string;
   duration?: string;
   days?: number;

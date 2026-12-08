@@ -1,12 +1,6 @@
 import type { Resource } from "./types";
-export const themes = [
-  "God’s love",
-  "Worship",
-  "Peace",
-  "My shepherd",
-  "Comforter",
-  "Praise",
-];
+import { normalizeSearch, normalizeThemes } from "./resource-themes";
+export { themes } from "./resource-themes";
 export function chineseCount(title: string) {
   return (title.match(/\p{Script=Han}/gu) || []).length;
 }
@@ -20,20 +14,31 @@ export function filterResources(
   return items.filter(
     (r) =>
       (!query ||
-        [r.title, r.author, r.description, ...r.themes]
-          .join(" ")
-          .toLocaleLowerCase()
-          .includes(query.toLocaleLowerCase())) &&
-      (!theme || r.themes.includes(theme)) &&
+        normalizeSearch(
+          [
+            r.title,
+            r.titleEnglish,
+            r.titleChinese,
+            r.author,
+            r.performer,
+            r.description,
+            r.searchTerms,
+            ...r.themes,
+          ].join(" "),
+        ).includes(normalizeSearch(query))) &&
+      (!theme ||
+        normalizeThemes(r.themes).includes(normalizeThemes([theme])[0])) &&
       (!letter ||
-        (r.language === "en" && r.title.toUpperCase().startsWith(letter))) &&
+        (r.language === "en" &&
+          (r.titleEnglish || r.title).toUpperCase().startsWith(letter))) &&
       (!count ||
         (r.language === "zh" &&
           (count === "1–3"
-            ? chineseCount(r.title) <= 3
+            ? chineseCount(r.titleChinese || r.title) >= 1 &&
+              chineseCount(r.titleChinese || r.title) <= 3
             : count === "9+"
-              ? chineseCount(r.title) >= 9
-              : chineseCount(r.title) === Number(count)))),
+              ? chineseCount(r.titleChinese || r.title) >= 9
+              : chineseCount(r.titleChinese || r.title) === Number(count)))),
   );
 }
 export function mediaEmbed(url?: string): string | null {

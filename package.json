@@ -8,7 +8,8 @@
     "start": "next start --hostname 127.0.0.1",
     "typecheck": "tsc --noEmit",
     "test": "node --import tsx --test tests/*.test.ts",
-    "studio": "sanity dev --port 3333"
+    "studio": "sanity dev --port 3333",
+    "sanity:enrich-songs": "node --import tsx scripts/enrich-song-metadata.ts"
   },
   "dependencies": {
     "next": "^16.0.0",

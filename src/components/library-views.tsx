@@ -215,7 +215,7 @@ export function LibraryView({
               <span>{kind === "song" ? "SONG" : "STUDY"}</span>
               <span>THEMES</span>
               <span>{kind === "song" ? "LENGTH" : "PLAN"}</span>
-              <span>AUTHOR</span>
+              <span>{kind === "song" ? "SONGWRITER" : "AUTHOR"}</span>
               <span />
             </div>
             {results.map((r, i) => (
@@ -246,7 +246,7 @@ export function LibraryView({
                       ? `${r.days} days`
                       : "Read"}
                 </span>
-                <span className="resource-author">{r.author}</span>
+                <span className="resource-author">{r.author || "—"}</span>
                 <button
                   className={`icon-button save-button ${state?.saved.some((s) => s.resource_id === r.id) ? "saved" : ""}`}
                   aria-label={`${state?.saved.some((s) => s.resource_id === r.id) ? "Unsave" : "Save"} ${r.title}`}
@@ -394,10 +394,21 @@ export function ResourceView({
             {kind === "song" ? "SONG" : `${r.days || ""} DAY STUDY`}
           </div>
           <h1>{r.title}</h1>
-          <p className="author-line">
-            {kind === "song" ? "Words & music" : "Created"} by{" "}
-            <strong>{r.author}</strong>
-          </p>
+          {r.author ? (
+            <p className="author-line">
+              {kind === "song" ? "Words & music" : "Created"} by{" "}
+              <strong>{r.author}</strong>
+            </p>
+          ) : (
+            <p className="muted small">
+              Songwriter credits are not available yet.
+            </p>
+          )}
+          {r.performer && (
+            <p className="author-line">
+              Performed by <strong>{r.performer}</strong>
+            </p>
+          )}
           <p>{r.description}</p>
           <div className="chips">
             {r.themes.map((t) => (

@@ -1,5 +1,6 @@
 import { defineField, defineType } from "sanity";
 import { currentUserInitialValue, submittedByField } from "./shared";
+import { songMetadataFields } from "./songMetadata";
 
 const videoCollectionOptions = [
   { title: "Chinese Worship", value: "chinese-worship" },
@@ -61,6 +62,7 @@ export const video = defineType({
         layout: "radio",
       },
     }),
+    ...songMetadataFields(true),
     defineField({
       name: "tags",
       title: "Tags",
