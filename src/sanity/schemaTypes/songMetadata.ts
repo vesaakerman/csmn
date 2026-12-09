@@ -72,6 +72,14 @@ export function songMetadataFields(legacyVideo = false) {
         "Add lyrics only when you have permission to reproduce them. Start each section with its heading and separate sections with a blank line.",
     }),
     defineField({
+      name: "lyricsUrl",
+      title: "Official lyrics link",
+      type: "url",
+      description:
+        "Link to the artist or publisher's lyrics page in the song's language. Displayed when the Lyrics field is empty. English songs can also use an existing Hillsong lyrics page from Metadata sources.",
+      validation: (rule) => rule.uri({ scheme: ["https"] }),
+    }),
+    defineField({
       name: "audio",
       title: "Instrumental audio",
       type: "file",
@@ -85,7 +93,7 @@ export function songMetadataFields(legacyVideo = false) {
       type: "array",
       of: [{ type: "url" }],
       description:
-        "Source links for credits and recording details. For editorial reference; not shown in the public library.",
+        "Source links for credits and recording details. An official Hillsong lyrics link may be shown for English songs; the full source list stays in Studio.",
     }),
     defineField({
       name: "metadataNotes",

@@ -18,7 +18,7 @@ export async function getCatalog(): Promise<Catalog> {
     });
     const result = await client.fetch(
       `{
- "resources": *[_type in ["song","study","video","topicalStudy"] && !(_id in path("drafts.**"))]{"id":_id,_type,title,titleEnglish,titleChinese,language,themes,tags,author,performer,description,searchTerms,duration,days,lyrics,content,videoUrl,collection,"audioUrl":audio.asset->url,"fileUrl":file.asset->url},
+ "resources": *[_type in ["song","study","video","topicalStudy"] && !(_id in path("drafts.**"))]{"id":_id,_type,title,titleEnglish,titleChinese,language,themes,tags,author,performer,description,searchTerms,duration,days,lyrics,lyricsUrl,metadataSources,content,videoUrl,collection,"audioUrl":audio.asset->url,"fileUrl":file.asset->url},
  "events": *[_type == "communityEvent" && !(_id in path("drafts.**"))] | order(startsAt asc){"id":_id,title,description,startsAt,location,category}
  }`,
       {},

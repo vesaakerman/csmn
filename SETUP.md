@@ -85,7 +85,9 @@ The PDF’s existing songs are examples, not licensed media assets. Add authoris
 
 In `/admin`, open an existing **Video** in an English/Chinese worship collection, or a new **Song**. Both now provide language, English and Chinese titles, theme checkboxes, songwriter and performer credits, recording duration, lyrics and instrumental audio. Use one Chinese title for the character-count filter. Themes can overlap; leave unknown credits blank.
 
-The December 2026 metadata plan covers 103 existing worship videos. It adds themes, language, English titles and the duration of each linked recording, plus Chinese titles and verified credits where available. Themes are editorial classifications. **Metadata sources** and **Metadata notes** retain the evidence and any uncertainty for editors; they are not shown in the public library. Lyrics and instrumental recordings need to be supplied separately with permission to share them.
+The December 2026 metadata plan covers 103 existing worship videos. It adds themes, language, English titles and the duration of each linked recording, plus Chinese titles and verified credits where available. Themes are editorial classifications. **Metadata sources** and **Metadata notes** retain the evidence and any uncertainty for editors; the full source list and notes stay in Studio. Lyrics and instrumental recordings need to be supplied separately with permission to share them.
+
+When a song has no stored lyrics, **Official lyrics link** can direct readers to the artist or publisher's lyrics page in a new tab. English songs also recognize existing Hillsong lyrics URLs in Metadata sources, including “I Surrender.” Chinese songs need a link entered explicitly so an English page is not substituted for their lyrics. The application displays the link without copying the external lyrics into Sanity.
 
 The maintenance script uses an additional Editor token named `SANITY_API_WRITE_TOKEN` in `.env.local`. This token is only used by the script; the application continues reading with the Viewer token. It is not needed in Netlify. Never give it a `NEXT_PUBLIC_` prefix.
 

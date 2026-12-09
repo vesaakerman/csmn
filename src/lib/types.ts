@@ -26,6 +26,7 @@ export type Resource = {
   duration?: string;
   days?: number;
   lyrics?: string;
+  lyricsUrl?: string;
   content?: string;
   videoUrl?: string;
   audioUrl?: string;

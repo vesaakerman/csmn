@@ -15,6 +15,7 @@ import {
   Play,
   Trash2,
   Check,
+  ExternalLink,
 } from "lucide-react";
 import type { Catalog, Resource } from "@/lib/types";
 import { themes, filterResources, mediaEmbed, safeUrl } from "@/lib/utils";
@@ -364,6 +365,7 @@ export function ResourceView({
     embed = mediaEmbed(r.videoUrl),
     audio = safeUrl(r.audioUrl),
     file = safeUrl(r.fileUrl),
+    lyricsLink = kind === "song" ? safeUrl(r.lyricsUrl) : undefined,
     lists = state?.collections.filter((x) => x.kind === kind) || [];
   return (
     <>
@@ -484,6 +486,23 @@ export function ResourceView({
                 </section>
               ))}
             </div>
+          ) : lyricsLink ? (
+            <Empty title="Read the official lyrics">
+              <p>
+                Open the lyrics on{" "}
+                {new URL(lyricsLink).hostname.replace(/^www\./, "")} in a new
+                tab.
+              </p>
+              <a
+                className="button primary"
+                href={lyricsLink}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <ExternalLink size={17} aria-hidden="true" />
+                Read official lyrics
+              </a>
+            </Empty>
           ) : (
             <Empty
               title={
