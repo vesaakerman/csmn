@@ -50,6 +50,12 @@ export const study = defineType({
   title: "Study",
   type: "document",
   fields: [
+    defineField({
+      name: "contentImages",
+      type: "array",
+      of: [{ type: "image" }],
+      hidden: true,
+    }),
     ...common,
     defineField({
       name: "days",
@@ -61,7 +67,7 @@ export const study = defineType({
       type: "text",
       rows: 20,
       description:
-        "Start each section with its heading. Separate sections with a blank line.",
+        "Use ## before section headings and blank lines between paragraphs. Images can use ![description](https://cdn.sanity.io/...). Update this content when replacing the original file.",
     }),
     defineField({
       name: "file",

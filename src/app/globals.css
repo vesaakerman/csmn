@@ -1131,10 +1131,9 @@ hr {
 .resource-table-head,
 .resource-row {
   display: grid;
-  grid-template-columns: minmax(230px, 2fr) minmax(150px, 1.3fr) 70px minmax(
-      130px,
-      1fr
-    ) 35px;
+  grid-template-columns:
+    minmax(230px, 2fr) minmax(150px, 1.3fr) 70px minmax(130px, 1fr)
+    35px;
   align-items: center;
   gap: 16px;
 }
@@ -2519,10 +2518,9 @@ hr {
   }
   .resource-table-head,
   .resource-row {
-    grid-template-columns: minmax(190px, 2fr) minmax(100px, 1fr) 55px minmax(
-        95px,
-        0.7fr
-      ) 30px;
+    grid-template-columns:
+      minmax(190px, 2fr) minmax(100px, 1fr) 55px minmax(95px, 0.7fr)
+      30px;
     gap: 12px;
   }
   .directory-layout.with-map {
@@ -3525,10 +3523,9 @@ hr {
   font-size: 12px;
 }
 .resource-row {
-  grid-template-columns: minmax(220px, 2fr) minmax(140px, 1.3fr) 65px minmax(
-      125px,
-      1fr
-    ) 35px;
+  grid-template-columns:
+    minmax(220px, 2fr) minmax(140px, 1.3fr) 65px minmax(125px, 1fr)
+    35px;
 }
 .resource-author,
 .resource-length,
@@ -3599,3 +3596,9 @@ hr {
 .home-right > .card {
   flex: 1 0 auto;
 }
+
+.study-content { max-width: 760px; }
+.study-content p { margin-bottom: 24px; overflow-wrap: anywhere; }
+.study-content h3 { margin-top: 28px; }
+.study-content figure { margin: 0 0 24px; }
+.study-content img { display: block; width: 100%; height: auto; }

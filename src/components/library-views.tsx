@@ -222,7 +222,22 @@ export function LibraryView({
             {results.map((r, i) => (
               <div className="resource-row" key={r.id}>
                 <Link
-                  href={`/${noun}/${encodeURIComponent(r.id)}`}
+                  href={
+                    (kind === "study" && safeUrl(r.fileUrl)) ||
+                    `/${noun}/${encodeURIComponent(r.id)}`
+                  }
+                  target={
+                    kind === "study" && safeUrl(r.fileUrl)
+                      ? "_blank"
+                      : undefined
+                  }
+                  rel={kind === "study" ? "noopener noreferrer" : undefined}
+                  prefetch={kind === "study" ? false : undefined}
+                  title={
+                    kind === "study" && safeUrl(r.fileUrl)
+                      ? "Open original file in a new tab"
+                      : undefined
+                  }
                   className="resource-name"
                 >
                   <span className={`resource-icon tint-${i % 4}`}>
@@ -463,7 +478,7 @@ export function ResourceView({
               rel="noopener noreferrer"
             >
               <Download size={17} />
-              Open study resource
+              Open original file
             </a>
           )}
         </aside>
@@ -477,7 +492,24 @@ export function ResourceView({
               </span>
             )}
           </div>
-          {r.lyrics || r.content ? (
+          {kind === "study" && r.content ? (
+            <div className="reading-text study-content">
+              {r.content.split(/\n\s*\n/).map((block, i) => {
+                const picture = block.match(
+                  /^!\[([^\]]*)\]\((https:\/\/cdn\.sanity\.io\/images\/[^\s)]+)\)$/,
+                );
+                if (picture)
+                  return (
+                    <figure key={i}>
+                      <img src={picture[2]} alt={picture[1]} loading="lazy" />
+                    </figure>
+                  );
+                if (block.startsWith("## "))
+                  return <h3 key={i}>{block.slice(3)}</h3>;
+                return <p key={i}>{block}</p>;
+              })}
+            </div>
+          ) : r.lyrics || r.content ? (
             <div className="reading-text">
               {(r.lyrics || r.content || "").split("\n\n").map((block, i) => (
                 <section key={i}>
@@ -508,13 +540,17 @@ export function ResourceView({
               title={
                 kind === "song"
                   ? "Lyrics are not available yet"
-                  : "Open the study resource"
+                  : file
+                    ? "Open the study resource"
+                    : "Study content is not available yet"
               }
             >
               <p>
                 {kind === "song"
                   ? "An editor can add lyrics when the necessary permissions are in place."
-                  : "Use the resource link to read the full study."}
+                  : file
+                    ? "Open the original file to read this study."
+                    : "Please check back soon."}
               </p>
             </Empty>
           )}

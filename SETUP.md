@@ -93,6 +93,14 @@ The maintenance script uses an additional Editor token named `SANITY_API_WRITE_T
 
 From the application folder, run `npm run sanity:enrich-songs -- --dry-run` to review the prepared plan, then `npm run sanity:enrich-songs -- --apply` to save it. The script fills missing metadata, preserves existing nonempty fields and document IDs, aborts on unpublished drafts or concurrent changes, and writes before/after backups under the git-ignored `backups/sanity/` directory. Re-running it does not overwrite later editorial changes. The plan is in `scripts/data/song-metadata-2026-12-08.json`; it is not a general importer for future songs.
 
+### Reading study resources directly
+
+Study titles in the study library, saved studies and study lists open the original Sanity file in a new tab. PDFs normally display in the browser; PowerPoint files may download depending on the browser. A study without an attached file opens its detail page. Existing detail-page URLs remain available for the readable content below.
+
+Both Topical study and Study support a **Study content / content** text field. Study pages show that content directly, with `##` headings, paragraphs and inline Sanity images written as `![description](https://cdn.sanity.io/images/...)`. The original resource remains available through **Open original file**. Imported illustration assets are also retained as references in the hidden `contentImages` field.
+
+The seven existing studies have been prepared from their Sanity files. Text is used where it extracts reliably; scanned prayer pages and the illustrated Generosity slides use page images so no visual content is omitted. The bilingual resource separates each page's English and Chinese columns. Replacing a source PDF or PowerPoint does not automatically regenerate its readable content; update the content at the same time.
+
 ## 3. Netlify
 
 1. Put this application in your Git repository and connect that repository to Netlify. It has not been pushed or deployed by this build task.

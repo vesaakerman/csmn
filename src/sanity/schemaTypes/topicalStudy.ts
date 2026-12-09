@@ -21,6 +21,12 @@ export const topicalStudy = defineType({
   ],
   fields: [
     defineField({
+      name: "contentImages",
+      type: "array",
+      of: [{ type: "image" }],
+      hidden: true,
+    }),
+    defineField({
       name: "title",
       title: "Title",
       type: "string",
@@ -51,6 +57,14 @@ export const topicalStudy = defineType({
           "application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation",
       },
       validation: (Rule) => Rule.required(),
+    }),
+    defineField({
+      name: "content",
+      title: "Study content",
+      type: "text",
+      rows: 24,
+      description:
+        "Readable study text. Use ## for headings and blank lines between paragraphs. Images can use ![description](https://cdn.sanity.io/...). Update this content when replacing the original file.",
     }),
   ],
   preview: {
