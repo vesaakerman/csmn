@@ -29,6 +29,7 @@ import {
   EventsView,
   BibleView,
   LoginView,
+  ChangePasswordView,
   SettingsView,
 } from "./main-views";
 import { LibraryView, ResourceView } from "./library-views";
@@ -101,7 +102,15 @@ function Shell({ catalog }: { catalog: Catalog }) {
     parts = path.split("/").filter(Boolean),
     section = parts[0] || "home",
     router = useRouter();
-  const { state, loading, busy, error, notice, logout } = useCommunity();
+  const {
+    state,
+    passwordChangeRequired,
+    loading,
+    busy,
+    error,
+    notice,
+    logout,
+  } = useCommunity();
   const [menu, setMenu] = useState(false),
     [dropdown, setDropdown] = useState("");
   useEffect(() => {
@@ -124,11 +133,13 @@ function Shell({ catalog }: { catalog: Catalog }) {
     "discover",
     "profile",
     "settings",
+    "change-password",
     "discussions",
   ];
   const saved = ["saved", "registered"].includes(parts[1]);
   let content: React.ReactNode;
   if (loading) content = <Loading />;
+  else if (passwordChangeRequired) content = <ChangePasswordView required />;
   else if (!state && (memberSections.includes(section) || saved))
     content = <MemberGate />;
   else
@@ -171,6 +182,9 @@ function Shell({ catalog }: { catalog: Catalog }) {
         break;
       case "bible":
         content = <BibleView testament={parts[1] || "old"} />;
+        break;
+      case "change-password":
+        content = isDemo ? <SettingsView /> : <ChangePasswordView />;
         break;
       case "settings":
         content = <SettingsView />;
@@ -303,7 +317,7 @@ function Shell({ catalog }: { catalog: Catalog }) {
                     )}
                   </>
                 ) : (
-                  <Link href="/login">Sign in or join</Link>
+                  <Link href="/login">Sign in</Link>
                 )}
               </div>
             )}

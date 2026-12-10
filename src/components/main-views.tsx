@@ -1,7 +1,6 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
 import {
   BookOpen,
   CalendarDays,
@@ -13,7 +12,6 @@ import {
   Check,
   Plus,
   Users,
-  Mail,
   ShieldCheck,
   RefreshCw,
   ExternalLink,
@@ -579,14 +577,11 @@ export function BibleView({ testament }: { testament: string }) {
   );
 }
 export function LoginView() {
-  const { state } = useCommunity(),
-    params = useSearchParams();
-  const [email, setEmail] = useState(""),
-    [first, setFirst] = useState(""),
-    [last, setLast] = useState(""),
-    [sent, setSent] = useState(false),
-    [busy, setBusy] = useState(false),
-    [error, setError] = useState("");
+  const { state, refresh } = useCommunity();
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
   return (
     <div className="auth-layout">
       <div className="auth-intro">
@@ -604,13 +599,7 @@ export function LoginView() {
         </div>
       </div>
       <section className="card auth-card">
-        <h2>
-          {state
-            ? "You’re already here."
-            : sent
-              ? "Check your inbox"
-              : "Welcome, friend."}
-        </h2>
+        <h2>{state ? "You’re already here." : "Welcome, friend."}</h2>
         {state ? (
           <>
             <p>You’re {isDemo ? "exploring as a demo member" : "signed in"}.</p>
@@ -628,87 +617,186 @@ export function LoginView() {
               Explore the library
             </Link>
           </>
-        ) : sent ? (
-          <>
-            <Mail size={38} />
-            <p>
-              We sent a sign-in link to <strong>{email}</strong>. Open it in
-              this browser to continue. Check your spam folder if it does not
-              arrive.
-            </p>
-            <button className="text-button" onClick={() => setSent(false)}>
-              Use a different email
-            </button>
-          </>
         ) : (
           <form
             onSubmit={async (e) => {
               e.preventDefault();
               setBusy(true);
               setError("");
-              const r = await supabase().auth.signInWithOtp({
-                email,
-                options: {
-                  emailRedirectTo: `${window.location.origin}/auth/callback`,
-                  data: { first_name: first.trim(), last_name: last.trim() },
-                },
-              });
-              setBusy(false);
-              if (r.error) setError(r.error.message);
-              else setSent(true);
+              try {
+                const result = await supabase().auth.signInWithPassword({
+                  email: email.trim(),
+                  password,
+                });
+                if (result.error)
+                  throw new Error(
+                    "Could not sign in. Check your email and password, or contact your administrator.",
+                  );
+                setPassword("");
+                await refresh();
+              } catch (e) {
+                setError(
+                  e instanceof Error
+                    ? e.message
+                    : "Could not sign in. Please try again.",
+                );
+              } finally {
+                setBusy(false);
+              }
             }}
           >
             <p>
-              Sign in or create your account with a secure email link. No
-              password to remember.
+              Sign in with the email address and password provided by your
+              administrator. On your first visit, you’ll choose your own
+              password.
             </p>
-            <div className="form-grid">
-              <Field label="First name">
-                <input
-                  required
-                  maxLength={80}
-                  autoComplete="given-name"
-                  value={first}
-                  onChange={(e) => setFirst(e.target.value)}
-                />
-              </Field>
-              <Field label="Last name">
-                <input
-                  required
-                  maxLength={80}
-                  autoComplete="family-name"
-                  value={last}
-                  onChange={(e) => setLast(e.target.value)}
-                />
-              </Field>
-            </div>
             <Field label="Email address">
               <input
                 required
                 type="email"
-                autoComplete="email"
+                autoComplete="username"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
               />
             </Field>
-            <p className="muted small">
-              Your name is visible to signed-in members. Other profile details
-              are private until you choose to share them.
-            </p>
-            {(error || params.get("error")) && (
+            <Field label="Password">
+              <input
+                required
+                type="password"
+                autoComplete="current-password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            </Field>
+            {error && (
               <p role="alert" className="error-text">
-                {error ||
-                  "That sign-in link expired or could not be verified. Please request a new link."}
+                {error}
               </p>
             )}
             <button disabled={busy} className="button primary full-width">
-              <Mail size={17} />
-              {busy ? "Sending…" : "Email me a sign-in link"}
+              {busy ? "Signing in…" : "Sign in"}
             </button>
+            <p className="muted small">
+              Need an account or forgot your password? Contact your CSMN
+              administrator for a temporary password.
+            </p>
           </form>
         )}
       </section>
     </div>
+  );
+}
+
+export function ChangePasswordView({
+  required = false,
+}: {
+  required?: boolean;
+}) {
+  const { refresh, logout, notify } = useCommunity();
+  const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  return (
+    <section className="card auth-card">
+      <h2>{required ? "Choose your own password" : "Change your password"}</h2>
+      <p>
+        {required
+          ? "Replace your temporary password before continuing to the community."
+          : "Choose a password you haven’t used before."}{" "}
+        Use at least 12 characters.
+      </p>
+      {done ? (
+        <>
+          <p role="status">Your password has been changed.</p>
+          <Link className="button" href="/settings">
+            Back to settings
+          </Link>
+        </>
+      ) : (
+        <form
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setError("");
+            if (password !== confirm) {
+              setError("The passwords do not match.");
+              return;
+            }
+            if (password.length < 12) {
+              setError("Use at least 12 characters.");
+              return;
+            }
+            setBusy(true);
+            try {
+              const result = await supabase().auth.updateUser({ password });
+              if (result.error) throw result.error;
+              // Read current metadata: the database clears the setup flag after a password change.
+              const current = await supabase().auth.getUser();
+              if (current.error) throw current.error;
+              if (
+                current.data.user?.app_metadata.password_change_required ===
+                true
+              )
+                throw new Error(
+                  "Your password changed, but account setup is still pending. Please contact your administrator.",
+                );
+              setPassword("");
+              setConfirm("");
+              setDone(true);
+              notify("Your password has been changed.");
+              await refresh();
+            } catch (e) {
+              setError(
+                e instanceof Error
+                  ? e.message
+                  : "Could not change your password. Please try again.",
+              );
+            } finally {
+              setBusy(false);
+            }
+          }}
+        >
+          <Field label="New password">
+            <input
+              required
+              minLength={12}
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </Field>
+          <Field label="Confirm new password">
+            <input
+              required
+              minLength={12}
+              type="password"
+              autoComplete="new-password"
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
+            />
+          </Field>
+          {error && (
+            <p className="error-text" role="alert">
+              {error}
+            </p>
+          )}
+          <button className="button primary full-width" disabled={busy}>
+            {busy ? "Saving…" : "Save new password"}
+          </button>
+        </form>
+      )}
+      {required && (
+        <button
+          className="text-button"
+          disabled={busy}
+          onClick={() => void logout()}
+        >
+          Sign out
+        </button>
+      )}
+    </section>
   );
 }
 export function SettingsView() {
@@ -733,6 +821,19 @@ export function SettingsView() {
         description="Manage your privacy and your experience in the community."
       />
       <div className="settings-grid">
+        {!isDemo && (
+          <section className="card settings-card">
+            <ShieldCheck />
+            <h2>Password</h2>
+            <p>
+              Change your account password. Contact your administrator if you
+              need help recovering access.
+            </p>
+            <Link className="button" href="/change-password">
+              Change password
+            </Link>
+          </section>
+        )}
         <section className="card settings-card">
           <ShieldCheck />
           <h2>Privacy & visibility</h2>

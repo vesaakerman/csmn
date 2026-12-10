@@ -31,7 +31,7 @@ This application lives in `/Users/vesaakerman/Programming/csmn`. The previous As
 | Forum             | Topics, review-before-post confirmation, replies, reply-to links, name mentions as text, topic/reply reactions, deletion of own posts, reports    |
 | Events            | Sanity-managed listings, register/cancel, personal registration list, past-event filter                                                           |
 | Bible             | Old/New Testament book browser, chapter/translation selection, external full-text reading on Bible Gateway, Psalm 23 reading sample               |
-| Account           | Email-link sign-in, sign-out, private-avatar uploads, account-data download, blocked-member management                                            |
+| Account           | Administrator-created email/password accounts, required first password change, sign-out, private-avatar uploads, account-data download, blocked-member management                                            |
 | Editing           | Sanity Studio at `/admin`, including legacy schemas alongside new song/study/event types                                                          |
 
 ## Connect real services

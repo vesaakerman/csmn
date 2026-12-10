@@ -310,13 +310,11 @@ async function liveAction(s: CommunityState, action: Action, a: Args) {
           .from("saved_items")
           .upsert({ user_id: uid, resource_id: a.id, kind: a.kind });
         if (saved.error) throw new Error(saved.error.message);
-        result = await db
-          .from("collection_items")
-          .upsert({
-            user_id: uid,
-            collection_id: a.collectionId,
-            resource_id: a.id,
-          });
+        result = await db.from("collection_items").upsert({
+          user_id: uid,
+          collection_id: a.collectionId,
+          resource_id: a.id,
+        });
       }
       break;
     case "contact":
@@ -368,14 +366,12 @@ async function liveAction(s: CommunityState, action: Action, a: Args) {
         .insert({ author_id: uid, title: a.title, body: a.body });
       break;
     case "reply":
-      result = await db
-        .from("replies")
-        .insert({
-          author_id: uid,
-          discussion_id: a.discussionId,
-          body: a.body,
-          parent_id: a.parentId || null,
-        });
+      result = await db.from("replies").insert({
+        author_id: uid,
+        discussion_id: a.discussionId,
+        body: a.body,
+        parent_id: a.parentId || null,
+      });
       break;
     case "reaction":
       result = await toggle(
@@ -407,14 +403,12 @@ async function liveAction(s: CommunityState, action: Action, a: Args) {
       );
       break;
     case "report":
-      result = await db
-        .from("reports")
-        .insert({
-          reporter_id: uid,
-          target_type: a.type,
-          target_id: a.id,
-          reason: a.reason,
-        });
+      result = await db.from("reports").insert({
+        reporter_id: uid,
+        target_type: a.type,
+        target_id: a.id,
+        reason: a.reason,
+      });
       break;
     case "deleteDiscussion":
       result = await db.from("discussions").delete().eq("id", a.id);
@@ -427,6 +421,7 @@ async function liveAction(s: CommunityState, action: Action, a: Args) {
 }
 type Context = {
   state: CommunityState | null;
+  passwordChangeRequired: boolean;
   loading: boolean;
   busy: boolean;
   error: string;
@@ -440,6 +435,7 @@ type Context = {
 };
 const Store = createContext<Context | null>(null);
 export function CommunityProvider({ children }: { children: React.ReactNode }) {
+  const [passwordChangeRequired, setPasswordChangeRequired] = useState(false);
   const [state, setState] = useState<CommunityState | null>(null),
     [loading, setLoading] = useState(true),
     [busy, setBusy] = useState(false),
@@ -478,12 +474,18 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
         return;
       }
       const { data, error: authError } = await supabase().auth.getUser();
-      if (authError && !data.user) {
+      if (gen !== generation.current) return;
+      if (authError || !data.user) {
         setState(null);
+        setPasswordChangeRequired(false);
         return;
       }
-      if (!data.user) {
+      const mustChange =
+        data.user.app_metadata.password_change_required === true;
+      setPasswordChangeRequired(mustChange);
+      if (mustChange) {
         setState(null);
+        setError("");
         return;
       }
       const next = await loadLive(data.user.id, data.user.email || "");
@@ -492,12 +494,14 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
         setError("");
       }
     } catch (e) {
-      if (gen === generation.current)
+      if (gen === generation.current) {
+        setState(null);
         setError(
           e instanceof Error ? e.message : "Could not load your account.",
         );
+      }
     } finally {
-      setLoading(false);
+      if (gen === generation.current) setLoading(false);
     }
   }, []);
   useEffect(() => {
@@ -651,6 +655,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
     <Store.Provider
       value={{
         state,
+        passwordChangeRequired,
         loading,
         busy,
         error,
@@ -670,6 +675,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
             await supabase().auth.signOut();
             ++generation.current;
             setState(null);
+            setPasswordChangeRequired(false);
           }
         },
       }}

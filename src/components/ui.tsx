@@ -104,7 +104,7 @@ export function MemberGate() {
         conversation.
       </p>
       <Link className="button primary" href="/login">
-        Sign in or join
+        Sign in
       </Link>
     </Empty>
   );

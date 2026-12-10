@@ -15,20 +15,47 @@ The application folder is `/Users/vesaakerman/Programming/csmn`. Edit `.env.loca
    NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=YOUR_PUBLIC_KEY
    ```
 
-5. In Authentication → URL Configuration, set the production Site URL and allow the precise callback URLs:
+5. Run the complete `supabase/migrations/20261209181237_password_accounts.sql` **once**, after the original community migration. Do not rerun the original migration. This adds first-password-change enforcement for new password accounts, protecting private tables, avatars and directory/message RPCs. Existing content and accounts are preserved.
+6. In **Authentication → Sign In / Providers**, keep the Email provider enabled and turn **Allow new users to sign up** off. Accounts are created by an administrator. Keep email confirmation protection enabled; the administrator explicitly confirms each account when creating it. Set the minimum password length to 12. Public signup must be disabled in Supabase itself, not just hidden in the app.
+7. Under **Authentication → URL Configuration**, use the actual app URL (`http://127.0.0.1:3000` while testing). Password sign-in does not use email callbacks. Existing callback allowlist entries can remain for future use; only add domains where the new app is deployed.
+8. Restart the dev server if you changed environment variables. No Resend account, SMTP setup, sending domain, or mailbox is required for password sign-in.
 
-   ```text
-   http://127.0.0.1:3000/auth/callback
-   https://YOUR_SITE.netlify.app/auth/callback
-   https://YOUR_CUSTOM_DOMAIN/auth/callback
-   ```
+### Administrator-created accounts
 
-   Only add the deployed domains you actually use. The application uses the standard PKCE email-link flow. Open the link in the same browser in which it was requested.
+For a new member, open **Supabase → Authentication → Users → Add user → Create new user**. Enter their email address and a unique temporary password of at least 12 characters. Select the option to auto-confirm their email. Use **Create**, not **Invite** (invites send email). Confirm the person's identity and address before issuing credentials; this flow does not verify ownership by sending an email.
 
-6. Enable email authentication. Configure your own SMTP provider for production email delivery and the desired signup/rate-limit settings. The default development sender is not suitable for a community launch.
-7. Restart the dev server after changing environment variables.
+Give the member their temporary password privately. On the first login, the app requires them to choose a different password before they can use private community features. They can fill in their name/profile afterward. They can change their password again under **Settings → Password**. Supabase hashes passwords; the application does not store them in profiles or Sanity.
 
-A profile is created automatically when a member signs up. A private profile is the default. Members can opt into discovery and share individual information groups. The contact email in their profile does not change their authentication email.
+The first-change requirement is cleared by an Auth database trigger after a successful password hash change, not by a client-editable profile flag. Access policies check current protected Auth metadata rather than stale token claims. The migration is required before creating accounts.
+
+### Administrator resets and optional account creation tool
+
+Forgotten passwords are handled by an administrator, without email. The local tool also supports creating accounts with names included:
+
+```sh
+cd /Users/vesaakerman/Programming/csmn
+npm run member:create
+# For an existing account (including an old email-link account):
+npm run member:reset
+```
+
+For this optional tool only, put a Supabase secret key (or legacy service-role key) in `.env.local` as `SUPABASE_ADMIN_KEY`. Find it in **Project Settings → API Keys**. This key is for a trusted administrator's computer; never prefix it with `NEXT_PUBLIC_`, put it in chat, or add it to Netlify. Ordinary app operation needs only the public publishable key.
+
+The tool prompts for a member's email/name when creating, or their Supabase user ID when resetting. It hides password input and asks you to confirm the target before saving. Reset sets a fresh setup marker atomically with the temporary password, so the member must change it again. Use this reset tool instead of changing an existing user's password directly in the dashboard, which does not distinguish an administrator's temporary password from a member's chosen password. Existing saved content remains attached to the same user ID.
+
+If a password change requires recent authentication, sign out and sign in again before trying it. Email recovery, email changes and optional security email notifications require SMTP if enabled later; they are not part of this password-only workflow. An administrator reset is not an emergency session-revocation tool: for a suspected compromised account, also revoke its sessions through Supabase.
+
+### Activate and verify
+
+The repository changes alone do not modify hosted Supabase settings or install the migration. After applying the SQL and disabling public signup:
+
+1. Create a test member using an address you control and a temporary password.
+2. Sign in at `/login`; confirm the password-change screen appears before community data loads.
+3. Choose a different password, then complete the member profile and save a song.
+4. Sign out. Confirm the temporary password no longer works and the new password does.
+5. Use `member:reset` for that same user ID. Confirm another password change is required and saved content survives.
+
+References: [Supabase password authentication](https://supabase.com/docs/guides/auth/passwords), [administrator user creation](https://supabase.com/docs/reference/javascript/auth-admin-createuser), [password updates](https://supabase.com/docs/reference/javascript/auth-updateuser).
 
 ### Live verification with two accounts
 
@@ -127,7 +154,7 @@ Confirm the intended membership/signup policy, moderation contact, privacy wordi
 | ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
 | Demo members still appear            | Set `NEXT_PUBLIC_DEMO_MODE=false`, restart locally or rebuild Netlify                                                   |
 | Live songs not appearing             | Sanity project ID, dataset, Viewer token, and published documents; general non-worship videos are not songs             |
-| Sign-in link does not return         | Correct exact callback allowlist, same browser, current email link, SMTP delivery                                       |
+| Password sign-in fails | Check the account exists, email is confirmed, Email provider is enabled, and credentials are correct. Contact the administrator for a reset. |
 | “Relation does not exist” on sign-in | Apply the supplied SQL migration to the same Supabase project used by the app                                           |
 | Messages need manual reload          | Confirm migration added `messages`, `discussions`, `replies`, `reactions`, and `reply_reactions` to `supabase_realtime` |
 | Map does not render                  | Allow WebGL and access to `tiles.openfreemap.org`; the list remains available without the map                           |

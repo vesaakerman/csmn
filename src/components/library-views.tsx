@@ -42,13 +42,19 @@ export function LibraryView({
   const noun = kind === "song" ? "songs" : "studies",
     listNoun = kind === "song" ? "playlist" : "study list";
   const collections = state?.collections.filter((x) => x.kind === kind) || [];
+  const searchAllSongs =
+    savedOnly &&
+    kind === "song" &&
+    Boolean(query.trim() || theme || letter || count);
+  const restrictToSaved = savedOnly && !searchAllSongs;
+  const activeCollection = searchAllSongs ? "" : collection;
   const base = catalog.resources.filter(
     (r) =>
       r.kind === kind &&
-      (!savedOnly || state?.saved.some((s) => s.resource_id === r.id)) &&
-      (!collection ||
+      (!restrictToSaved || state?.saved.some((s) => s.resource_id === r.id)) &&
+      (!activeCollection ||
         state?.collectionItems.some(
-          (x) => x.collection_id === collection && x.resource_id === r.id,
+          (x) => x.collection_id === activeCollection && x.resource_id === r.id,
         )),
   );
   const results = filterResources(base, query, theme, letter, count);
@@ -108,22 +114,28 @@ export function LibraryView({
           </div>
           <div className="chips">
             <button
-              className={`chip ${!collection ? "selected" : ""}`}
-              onClick={() => setCollection("")}
+              className={`chip ${!searchAllSongs && !collection ? "selected" : ""}`}
+              onClick={() => {
+                if (kind === "song") clear();
+                else setCollection("");
+              }}
             >
               All saved {noun}
             </button>
             {collections.map((c) => (
               <button
                 key={c.id}
-                className={`chip ${collection === c.id ? "selected" : ""}`}
-                onClick={() => setCollection(c.id)}
+                className={`chip ${!searchAllSongs && collection === c.id ? "selected" : ""}`}
+                onClick={() => {
+                  if (kind === "song") clear();
+                  setCollection(c.id);
+                }}
               >
                 {c.name}
               </button>
             ))}
           </div>
-          {collection && (
+          {activeCollection && (
             <button
               className="text-button subtle"
               onClick={() => setDeleting(true)}
@@ -199,9 +211,11 @@ export function LibraryView({
       <section className="card library-results">
         <div className="results-heading">
           <h2>
-            {collection
-              ? collections.find((x) => x.id === collection)?.name
-              : theme || `All ${savedOnly ? "saved " : ""}${noun}`}{" "}
+            {searchAllSongs
+              ? `All songs${theme ? ` · ${theme}` : ""}`
+              : activeCollection
+                ? collections.find((x) => x.id === activeCollection)?.name
+                : theme || `All ${restrictToSaved ? "saved " : ""}${noun}`}{" "}
             <span className="count-badge">{results.length}</span>
           </h2>
           <SearchBox
@@ -277,13 +291,13 @@ export function LibraryView({
         ) : (
           <Empty
             title={
-              savedOnly && !state?.saved.some((s) => s.kind === kind)
+              restrictToSaved && !state?.saved.some((s) => s.kind === kind)
                 ? `Make this space yours`
                 : "No matches just yet"
             }
           >
             <p>
-              {savedOnly
+              {restrictToSaved
                 ? `Save a ${kind} with the heart button, or try different filters.`
                 : "Try a different title, theme, or language filter."}
             </p>
