@@ -1117,6 +1117,17 @@ hr {
   font-size: 14px;
   outline-offset: 0;
 }
+.search-box input:focus,
+.city-search-controls input:focus {
+  outline: none;
+}
+.search-box:focus-within,
+.city-search-controls input:focus {
+  background: var(--soft);
+}
+.search-box:focus-within {
+  color: var(--blue);
+}
 .search-box button {
   padding: 0;
   display: flex;
