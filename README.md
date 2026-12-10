@@ -71,7 +71,7 @@ The permission suite creates three test users in an isolated embedded PostgreSQL
 - Mentions are reply text, not notification subscriptions.
 - Registrations are simple RSVPs; payments, capacity limits, waiting lists, and organiser emails are not included.
 - Organisers review reports and registrations in the Supabase dashboard. There is no separate moderator dashboard yet. Account deletion is an organiser operation through Supabase Auth.
-- The map uses OpenFreeMap tiles. Profile city text is unrestricted; map-pin selection currently includes a small set of common cities. Other profiles are still discoverable without a pin. No device location is requested.
+- The map uses OpenFreeMap tiles. Members can search cities worldwide through Open-Meteo / GeoNames and select a city-centre pin, or keep a text-only location. No device location is requested.
 - Bible chapters open on Bible Gateway. Full licensed/offline Bible datasets are not bundled.
 - Licensed audio/video and lyrics must be supplied by editors. Sample entries without media do not display a fake player. Two public-domain Amazing Grace verses are included as a text example.
 - The member data adapter targets a small community and loads a snapshot of the accessible rows. Supabase’s configured maximum response size applies (normally 1,000 rows). Introduce cursor pagination and conversation-specific loading before substantial history accumulates.

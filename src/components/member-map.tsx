@@ -31,8 +31,10 @@ export function MemberMap({
         map.addControl(new maplibre.NavigationControl(), "bottom-right");
         map.on("error", () => setError(true));
         map.on("load", () => setError(false));
+        const bounds = new maplibre.LngLatBounds();
         members.forEach((m) => {
           if (m.longitude == null || m.latitude == null) return;
+          bounds.extend([m.longitude, m.latitude]);
           const button = document.createElement("button");
           button.className = "member-marker";
           button.textContent = `${m.first_name[0] || ""}${m.last_name[0] || ""}`;
@@ -45,6 +47,8 @@ export function MemberMap({
             .setLngLat([m.longitude, m.latitude])
             .addTo(map);
         });
+        if (!bounds.isEmpty())
+          map.fitBounds(bounds, { padding: 60, maxZoom: 6, duration: 0 });
         const resize = new ResizeObserver(() => map.resize());
         resize.observe(container.current);
         cleanup = () => {

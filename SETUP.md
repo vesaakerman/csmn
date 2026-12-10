@@ -159,3 +159,11 @@ Confirm the intended membership/signup policy, moderation contact, privacy wordi
 | Messages need manual reload          | Confirm migration added `messages`, `discussions`, `replies`, `reactions`, and `reply_reactions` to `supabase_realtime` |
 | Map does not render                  | Allow WebGL and access to `tiles.openfreemap.org`; the list remains available without the map                           |
 | Avatar upload fails                  | Image must be JPG, PNG, or WebP under 2 MB; verify the storage policies and bucket from the migration                   |
+
+### Worldwide city search
+
+In **Profile → Where you are now**, use **Find a map city**, then **Find city**. Select the matching city/country and save the profile. Search by city name, then use the country and region in the results to distinguish places. Try the English spelling if a local-language name returns no results. Existing pins remain until a result is selected or the pin is removed. Editing the plain city/country fields clears the pin to avoid displaying mismatched coordinates.
+
+The `/api/cities` endpoint calls [Open-Meteo geocoding](https://open-meteo.com/en/docs/geocoding-api), using GeoNames populated-place records only. It sends the search text, not profile details or browser geolocation, and caches upstream results for 24 hours. No API key or database migration is needed. The map fits the shared pins automatically, including those outside Europe. Visibility still requires both discovery and location sharing.
+
+The configured free service is for non-commercial use under [Open-Meteo’s terms](https://open-meteo.com/en/terms) and is rate-limited. Review the provider plan if this becomes a commercial service or traffic outgrows the free limits. Search failures leave the existing pin unchanged; a text-only profile remains usable. Attribution is shown by the search controls.

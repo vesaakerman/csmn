@@ -28,6 +28,7 @@ import { useCommunity } from "@/lib/community-store";
 import { fullName, dayLabel } from "@/lib/utils";
 import { isDemo } from "@/lib/supabase";
 import { Avatar, PageTitle, SearchBox, Empty, Field, Confirm } from "./ui";
+import { CitySearch } from "./city-search";
 import { ReportModal } from "./discussions";
 const MemberMap = dynamic(
   () => import("./member-map").then((m) => m.MemberMap),
@@ -507,70 +508,6 @@ export function MessagesView() {
     </>
   );
 }
-const cities = [
-  {
-    city: "Wageningen",
-    country: "Netherlands",
-    latitude: 51.9692,
-    longitude: 5.6654,
-  },
-  {
-    city: "Amsterdam",
-    country: "Netherlands",
-    latitude: 52.3676,
-    longitude: 4.9041,
-  },
-  {
-    city: "Utrecht",
-    country: "Netherlands",
-    latitude: 52.0907,
-    longitude: 5.1214,
-  },
-  {
-    city: "Rotterdam",
-    country: "Netherlands",
-    latitude: 51.9225,
-    longitude: 4.4792,
-  },
-  {
-    city: "Delft",
-    country: "Netherlands",
-    latitude: 52.0116,
-    longitude: 4.3571,
-  },
-  {
-    city: "Eindhoven",
-    country: "Netherlands",
-    latitude: 51.4416,
-    longitude: 5.4697,
-  },
-  { city: "Paris", country: "France", latitude: 48.8566, longitude: 2.3522 },
-  {
-    city: "Zurich",
-    country: "Switzerland",
-    latitude: 47.3769,
-    longitude: 8.5417,
-  },
-  {
-    city: "London",
-    country: "United Kingdom",
-    latitude: 51.5072,
-    longitude: -0.1276,
-  },
-  { city: "Beijing", country: "China", latitude: 39.9042, longitude: 116.4074 },
-  {
-    city: "Shanghai",
-    country: "China",
-    latitude: 31.2304,
-    longitude: 121.4737,
-  },
-  {
-    city: "Singapore",
-    country: "Singapore",
-    latitude: 1.3521,
-    longitude: 103.8198,
-  },
-];
 export function ProfileView() {
   const { state, act, busy, uploadAvatar } = useCommunity();
   const [form, setForm] = useState<Profile | null>(state?.profile || null),
@@ -760,33 +697,13 @@ export function ProfileView() {
                 />
               </Field>
             </div>
-            <Field
-              label="Map city"
-              hint="Choose a city centre for your map pin. Other cities can still be shown on your profile without a pin."
-            >
-              <select
-                value={
-                  cities.find(
-                    (c) =>
-                      c.latitude === form.latitude &&
-                      c.longitude === form.longitude,
-                  )?.city || ""
-                }
-                onChange={(e) => {
-                  const c = cities.find((c) => c.city === e.target.value);
-                  if (c) setForm({ ...form, ...c });
-                  else setForm({ ...form, latitude: null, longitude: null });
-                  setSaved(false);
-                }}
-              >
-                <option value="">No map pin</option>
-                {cities.map((c) => (
-                  <option key={c.city} value={c.city}>
-                    {c.city}, {c.country}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <CitySearch
+              location={form}
+              onChange={(location) => {
+                setForm({ ...form, ...location });
+                setSaved(false);
+              }}
+            />
             <label className="discovery-toggle">
               <input
                 type="checkbox"
