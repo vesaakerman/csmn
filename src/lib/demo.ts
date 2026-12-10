@@ -91,13 +91,13 @@ export const blankProfile = (id: string, email = ""): Profile => ({
   job: "",
   company: "",
   visibility: {
-    email: false,
-    hometown: false,
-    location: false,
-    education: false,
-    work: false,
+    email: true,
+    hometown: true,
+    location: true,
+    education: true,
+    work: true,
   },
-  discoverable: false,
+  discoverable: true,
 });
 export const demoResources: Resource[] = [
   {
@@ -277,14 +277,6 @@ export function initialDemo(): CommunityState {
     profile: {
       ...blankProfile(DEMO_ID, "alex@example.com"),
       ...demoMembers[0],
-      visibility: {
-        email: false,
-        hometown: false,
-        location: true,
-        education: true,
-        work: false,
-      },
-      discoverable: true,
     } as Profile,
     members: demoMembers,
     saved: [

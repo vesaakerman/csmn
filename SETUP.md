@@ -20,6 +20,12 @@ The application folder is `/Users/vesaakerman/Programming/csmn`. Edit `.env.loca
 7. Under **Authentication → URL Configuration**, use the actual app URL (`http://127.0.0.1:3000` while testing). Password sign-in does not use email callbacks. Existing callback allowlist entries can remain for future use; only add domains where the new app is deployed.
 8. Restart the dev server if you changed environment variables. No Resend account, SMTP setup, sending domain, or mailbox is required for password sign-in.
 
+### Profile-sharing defaults
+
+After the migrations above, run [`supabase/migrations/20261210184504_profile_sharing_defaults.sql`](supabase/migrations/20261210184504_profile_sharing_defaults.sql) in the Supabase SQL editor. This enables **Shared with members** for all five sharing groups (contact email, hometown, current location, education, and work) and **Let members discover my profile** for newly created accounts. Members can switch any of these off in Personal information.
+
+This changes database defaults only; existing profiles keep their saved choices. It applies to accounts created afterward through either the dashboard or the administrator script. Map pins still require city coordinates and shared location. Fresh demo profiles use the same defaults; saved demo profiles keep their preferences.
+
 ### Administrator-created accounts
 
 For a new member, open **Supabase → Authentication → Users → Add user → Create new user**. Enter their email address and a unique temporary password of at least 12 characters. Select the option to auto-confirm their email. Use **Create**, not **Invite** (invites send email). Confirm the person's identity and address before issuing credentials; this flow does not verify ownership by sending an email.

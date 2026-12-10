@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { PGlite } from "@electric-sql/pglite";
+import { blankProfile, initialDemo } from "../src/lib/demo";
 const alice = "11111111-1111-4111-8111-111111111111",
   bob = "22222222-2222-4222-8222-222222222222",
   eve = "33333333-3333-4333-8333-333333333333";
@@ -37,6 +38,58 @@ test("Database policies isolate private data and enforce membership, authorship,
         `reset role;set role authenticated;select set_config('request.jwt.claim.sub','${id}',false);`,
       );
     };
+    // Defaults apply at account creation, while saved privacy choices survive.
+    const sharingDefaults = await readFile(
+      new URL(
+        "../supabase/migrations/20261210184504_profile_sharing_defaults.sql",
+        import.meta.url,
+      ),
+      "utf8",
+    );
+    const existingProfiles = (await db.query("select * from profiles order by id")).rows;
+    await db.exec(sharingDefaults);
+    assert.deepEqual(
+      (await db.query("select * from profiles order by id")).rows,
+      existingProfiles,
+      "Changing defaults must not change existing profiles",
+    );
+    const newMember = "44444444-4444-4444-8444-444444444444";
+    await db.query("insert into auth.users(id,email) values($1,$2)", [
+      newMember, "new@private.test",
+    ]);
+    const newProfile = (await db.query<{
+      visibility: Record<string, boolean>;
+      discoverable: boolean;
+    }>("select visibility,discoverable from profiles where id=$1", [newMember])).rows[0];
+    const defaultVisibility = { email: true, hometown: true, location: true, education: true, work: true };
+    assert.deepEqual(newProfile, { visibility: defaultVisibility, discoverable: true });
+    assert.deepEqual(blankProfile(newMember).visibility, defaultVisibility);
+    assert.equal(blankProfile(newMember).discoverable, true);
+    assert.deepEqual(initialDemo().profile.visibility, defaultVisibility);
+    assert.equal(initialDemo().profile.discoverable, true);
+    await as(newMember);
+    await db.exec(`update profiles set hometown='Shanghai',city='Amsterdam',country='Netherlands',latitude=52.3676,longitude=4.9041,study='Physics',university='Test University',job='Researcher',company='Test Company' where id='${newMember}'`);
+    const directoryEntry = async () => (await db.query<{
+      community_members: Record<string, unknown>;
+    }>("select public.community_members()")).rows.find(
+      r => r.community_members.id === newMember,
+    )!.community_members;
+    await as(alice);
+    const visible = await directoryEntry();
+    for (const key of ["email", "hometown", "city", "country", "latitude", "longitude", "study", "university", "job", "company"])
+      assert(key in visible, `New profile shares ${key} with members`);
+    assert.equal(visible.discoverable, true);
+    await as(newMember);
+    await db.exec(`update profiles set visibility='{"email":false,"hometown":false,"location":false,"education":false,"work":false}',discoverable=false where id='${newMember}'`);
+    await db.exec("reset role");
+    await db.exec(sharingDefaults);
+    await as(alice);
+    const hidden = await directoryEntry();
+    for (const key of ["email", "hometown", "city", "country", "latitude", "longitude", "study", "university", "job", "company"])
+      assert.equal(key in hidden, false, `Opted-out ${key} must stay private`);
+    assert.equal(hidden.discoverable, false);
+    await db.exec("reset role");
+    await db.query("delete from auth.users where id=$1", [newMember]);
     await as(alice);
     assert.equal(
       (await db.query("select * from public.profiles")).rows.length,

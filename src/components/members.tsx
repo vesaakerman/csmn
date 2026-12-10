@@ -566,8 +566,9 @@ export function ProfileView() {
             <ShieldCheck size={22} />
             <h3>You’re in control.</h3>
             <p>
-              Your name and photo are visible to signed-in members. Use the
-              switches to choose what else you share.
+              Your name and photo are visible to signed-in members. New
+              profiles share the details below and appear in “Meet new contacts”
+              by default. Use the switches to choose what you share.
             </p>
             <p>
               Map locations are city centres, never your precise or live

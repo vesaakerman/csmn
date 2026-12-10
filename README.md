@@ -26,7 +26,7 @@ This application lives in `/Users/vesaakerman/Programming/csmn`. The previous As
 | Songs and studies | Search; theme, English initial, and Chinese-character-count filters; details; lyrics/content; secure video embeds; audio player; study-file links |
 | Personal library  | Save/unsave resources; create/delete playlists and study lists; add/remove resources from lists                                                   |
 | Profiles          | Names, photo upload, contact email, biography, hometown, current city, education, work; per-group sharing switches                                |
-| Contacts          | Save/remove contacts, opt-in member discovery, interactive city map, profile detail, block/unblock and reporting                                  |
+| Contacts          | Save/remove contacts, member discovery controls, interactive city map, profile detail, block/unblock and reporting                                  |
 | Messages          | Direct text conversations, stored history, read indicators, realtime refresh, message/member reporting, basic rate limiting                       |
 | Forum             | Topics, review-before-post confirmation, replies, reply-to links, name mentions as text, topic/reply reactions, deletion of own posts, reports    |
 | Events            | Sanity-managed listings, register/cancel, personal registration list, past-event filter                                                           |
