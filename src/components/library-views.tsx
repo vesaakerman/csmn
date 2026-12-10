@@ -533,7 +533,7 @@ export function ResourceView({
               ))}
             </div>
           ) : lyricsLink ? (
-            <Empty title="Read the official lyrics">
+            <Empty title="Open the lyric source">
               <p>
                 Open the lyrics on{" "}
                 {new URL(lyricsLink).hostname.replace(/^www\./, "")} in a new
@@ -546,7 +546,7 @@ export function ResourceView({
                 rel="noopener noreferrer"
               >
                 <ExternalLink size={17} aria-hidden="true" />
-                Read official lyrics
+                Open lyric source
               </a>
             </Empty>
           ) : (
@@ -567,6 +567,17 @@ export function ResourceView({
                     : "Please check back soon."}
               </p>
             </Empty>
+          )}
+          {lyricsLink && (r.lyrics || r.content) && (
+            <a
+              className="button secondary"
+              href={lyricsLink}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <ExternalLink size={17} aria-hidden="true" />
+              Open lyric source
+            </a>
           )}
           <div className="reading-note">
             <BookOpen size={18} />

@@ -689,8 +689,10 @@ export function LoginView() {
 
 export function ChangePasswordView({
   required = false,
+  onPasswordChanged,
 }: {
   required?: boolean;
+  onPasswordChanged?: (userId: string) => void;
 }) {
   const { refresh, logout, notify } = useCommunity();
   const [password, setPassword] = useState("");
@@ -744,6 +746,7 @@ export function ChangePasswordView({
               setPassword("");
               setConfirm("");
               setDone(true);
+              if (current.data.user) onPasswordChanged?.(current.data.user.id);
               notify("Your password has been changed.");
               await refresh();
             } catch (e) {

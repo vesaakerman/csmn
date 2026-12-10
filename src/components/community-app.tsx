@@ -113,6 +113,9 @@ function Shell({ catalog }: { catalog: Catalog }) {
   } = useCommunity();
   const [menu, setMenu] = useState(false),
     [dropdown, setDropdown] = useState("");
+  const [profileReminderUserId, setProfileReminderUserId] = useState<
+    string | null
+  >(null);
   useEffect(() => {
     setMenu(false);
     setDropdown("");
@@ -139,7 +142,10 @@ function Shell({ catalog }: { catalog: Catalog }) {
   const saved = ["saved", "registered"].includes(parts[1]);
   let content: React.ReactNode;
   if (loading) content = <Loading />;
-  else if (passwordChangeRequired) content = <ChangePasswordView required />;
+  else if (passwordChangeRequired)
+    content = (
+      <ChangePasswordView required onPasswordChanged={setProfileReminderUserId} />
+    );
   else if (!state && (memberSections.includes(section) || saved))
     content = <MemberGate />;
   else
@@ -345,6 +351,38 @@ function Shell({ catalog }: { catalog: Catalog }) {
               "The content library has not been connected yet. Member features can still be used once Supabase is configured."}
           </div>
         )}
+        {state &&
+          !passwordChangeRequired &&
+          profileReminderUserId === state.profile.id && (
+            <section
+              className="card profile-reminder"
+              aria-labelledby="profile-reminder-title"
+            >
+              <h2 id="profile-reminder-title">
+                Complete your personal information
+              </h2>
+              <p>
+                Your password has been changed. Please take a moment to fill in
+                your personal information and choose which details you’d like
+                to share with the community.
+              </p>
+              <div className="form-actions">
+                <Link
+                  className="button primary"
+                  href="/profile"
+                  onClick={() => setProfileReminderUserId(null)}
+                >
+                  Fill in personal information
+                </Link>
+                <button
+                  className="text-button"
+                  onClick={() => setProfileReminderUserId(null)}
+                >
+                  Maybe later
+                </button>
+              </div>
+            </section>
+          )}
         {content}
       </main>
       <footer className="site-footer">

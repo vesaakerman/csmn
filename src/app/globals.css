@@ -2409,6 +2409,20 @@ hr {
 .auth-card {
   padding: 32px;
 }
+.profile-reminder {
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.profile-reminder .form-actions {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+}
+.profile-reminder h2 {
+  margin: 0 0 8px;
+}
+.profile-reminder p {
+  margin: 0;
+}
 .auth-card h2 {
   font-size: 25px;
   margin-bottom: 18px;
