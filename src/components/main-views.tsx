@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { EventRegistrationList } from "./event-registrations";
 import Link from "next/link";
 import {
   BookOpen,
@@ -326,12 +327,15 @@ export function EventsView({
                       timeStyle: "short",
                       timeZone: "Europe/Amsterdam",
                     }).format(new Date(e.startsAt))}
-                    {e.endsAt && <> – {new Intl.DateTimeFormat("en-GB", {
-                      dateStyle: "long",
-                      timeStyle: "short",
-                      timeZone: "Europe/Amsterdam",
-                    }).format(new Date(e.endsAt))}</>}{" "}
-                    · Amsterdam time
+                    {e.endsAt && (
+                      <>
+                        {" – "}
+                        {new Intl.DateTimeFormat("en-GB", {
+                          timeStyle: "short",
+                          timeZone: "Europe/Amsterdam",
+                        }).format(new Date(e.endsAt))}
+                      </>
+                    )}
                   </span>
                 </div>
                 <button
@@ -350,6 +354,9 @@ export function EventsView({
                       ? "Registered · manage"
                       : "Join this event"}
                 </button>
+                {!isDemo && state?.profile.role === "administrator" && (
+                  <EventRegistrationList key={`${e.id}-${state.profile.id}`} event={e} revision={state.registrations.join(",")} />
+                )}
               </div>
             </article>
           );

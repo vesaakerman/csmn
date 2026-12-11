@@ -90,6 +90,14 @@ References: [Supabase password authentication](https://supabase.com/docs/guides/
 - Register for an event and cancel it. Verify the registration row changes.
 - Submit a report, then review it in the dashboard. Other members must not see the report.
 
+### Administrator event registration lists
+
+After the password-account and member-role migrations, run `supabase/migrations/20261211162415_event_attendees.sql` once in the Supabase SQL editor. No extra API keys are needed.
+
+CSMN administrators see **View registrations (count)** on each event in the Events page, including past events when **Include past events** is selected. The dialog lists attendees’ names, account email addresses, and registration dates. It fetches current registrations when opened; **Refresh** reloads them, and **Download CSV** exports a fresh list. Cancellations disappear from subsequent reads. Account emails are used for contacting registrants; this does not change profile-sharing preferences elsewhere.
+
+Access is checked both on the server and inside a narrowly scoped database function, using the current protected administrator role and password-setup status. The function only exposes event attendance details. Existing table policies still prevent general access to other members’ private data. A local database test verifies access denial, demotion, cancellations, and event isolation. Hosted migration application requires project database access.
+
 ## 2. Sanity — use your existing content
 
 You can connect Sanity **before** creating Supabase and keep demo members enabled.

@@ -3700,3 +3700,10 @@ hr {
     margin-bottom: 12px;
   }
 }
+
+.event-registration-button { margin-top: 12px; }
+.registration-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.registration-table-wrap { overflow-x: auto; }
+.registration-table { width: 100%; border-collapse: collapse; text-align: left; }
+.registration-table th, .registration-table td { padding: 12px 8px; border-bottom: 1px solid #dfe7ec; vertical-align: top; overflow-wrap: anywhere; }
+.registration-table th { font-size: .85rem; }
