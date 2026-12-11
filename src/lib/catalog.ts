@@ -3,6 +3,7 @@ import { createClient } from "@sanity/client";
 import { demoCatalog } from "./demo";
 import type { Catalog } from "./types";
 import { mapCatalogResources } from "./catalog-resources";
+import { mapCatalogEvents } from "./catalog-events";
 export async function getCatalog(): Promise<Catalog> {
   if (!process.env.NEXT_PUBLIC_SANITY_PROJECT_ID)
     return process.env.NEXT_PUBLIC_DEMO_MODE === "true"
@@ -19,13 +20,13 @@ export async function getCatalog(): Promise<Catalog> {
     const result = await client.fetch(
       `{
  "resources": *[_type in ["song","study","video","topicalStudy"] && !(_id in path("drafts.**"))]{"id":_id,_type,title,titleEnglish,titleChinese,language,themes,tags,author,performer,description,searchTerms,duration,days,lyrics,lyricsUrl,metadataSources,content,videoUrl,collection,"audioUrl":audio.asset->url,"fileUrl":file.asset->url},
- "events": *[_type == "communityEvent" && !(_id in path("drafts.**"))] | order(startsAt asc){"id":_id,title,description,startsAt,location,category}
+ "events": *[_type in ["communityEvent","discoverLifeDate"] && !(_id in path("drafts.**"))]{"id":_id,_type,date,title,description,startsAt,endsAt,location,category}
  }`,
       {},
       { cache: "no-store" },
     );
     const resources = mapCatalogResources(result.resources);
-    return { resources, events: result.events, source: "sanity" };
+    return { resources, events: mapCatalogEvents(result.events), source: "sanity" };
   } catch {
     return {
       resources: [],

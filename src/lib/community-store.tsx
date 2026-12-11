@@ -115,7 +115,12 @@ function demoAction(
         : [...s.registrations, String(a.id)];
       break;
     case "profile":
-      s.profile = { ...s.profile, ...a, id: uid } as Profile;
+      s.profile = {
+        ...s.profile,
+        ...a,
+        id: uid,
+        role: s.profile.role ?? "user",
+      } as Profile;
       s.members = s.members.map((x) => (x.id === uid ? { ...s.profile } : x));
       break;
     case "discussion":

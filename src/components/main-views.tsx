@@ -325,7 +325,12 @@ export function EventsView({
                       dateStyle: "long",
                       timeStyle: "short",
                       timeZone: "Europe/Amsterdam",
-                    }).format(new Date(e.startsAt))}{" "}
+                    }).format(new Date(e.startsAt))}
+                    {e.endsAt && <> – {new Intl.DateTimeFormat("en-GB", {
+                      dateStyle: "long",
+                      timeStyle: "short",
+                      timeZone: "Europe/Amsterdam",
+                    }).format(new Date(e.endsAt))}</>}{" "}
                     · Amsterdam time
                   </span>
                 </div>

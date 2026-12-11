@@ -1,5 +1,6 @@
 import { defineConfig } from "sanity";
 import { structureTool } from "sanity/structure";
+import { structure } from "./src/sanity/structure";
 import {
   song,
   study,
@@ -15,8 +16,9 @@ export default defineConfig({
   basePath: "/admin",
   projectId: process.env.NEXT_PUBLIC_SANITY_PROJECT_ID || "unconfigured",
   dataset: process.env.NEXT_PUBLIC_SANITY_DATASET || "production",
-  plugins: [structureTool()],
+  plugins: [structureTool({ structure })],
   schema: {
+    templates: (templates) => templates.filter((template) => template.schemaType !== "discoverLifeDate"),
     types: [
       song,
       study,

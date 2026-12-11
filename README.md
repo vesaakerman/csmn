@@ -32,7 +32,7 @@ This application lives in `/Users/vesaakerman/Programming/csmn`. The previous As
 | Events            | Sanity-managed listings, register/cancel, personal registration list, past-event filter                                                           |
 | Bible             | Old/New Testament book browser, chapter/translation selection, external full-text reading on Bible Gateway, Psalm 23 reading sample               |
 | Account           | Administrator-created email/password accounts, required first password change, sign-out, private-avatar uploads, account-data download, blocked-member management                                            |
-| Editing           | Sanity Studio at `/admin`, including legacy schemas alongside new song/study/event types                                                          |
+| Editing           | Administrator-only Sanity Studio at `/admin`, including legacy schemas alongside new song/study/event types                                                          |
 
 ## Connect real services
 
@@ -40,7 +40,7 @@ See [SETUP.md](SETUP.md) for Supabase, Sanity, Netlify, and launch checks.
 
 **Sanity and member demo mode are independent.** Setting a Sanity project ID loads real published library content, even while `NEXT_PUBLIC_DEMO_MODE=true` keeps members and their actions local. Without a project ID, demo mode uses the sample library. Live mode never silently substitutes fictional content if Sanity fails.
 
-No existing Sanity content has been imported, changed, or deleted. The application reads existing `video` documents in the `english-worship` and `chinese-worship` collections and existing `topicalStudy` documents. Existing recipes and Discover Life date schemas remain available to editors, but are outside the redesigned library. Old general videos are not mislabeled as songs. Legacy material can be enriched or adapted by editors later.
+No existing Sanity content has been imported, changed, or deleted. The application reads existing `video` documents in the `english-worship` and `chinese-worship` collections and existing `topicalStudy` documents. Existing Discover Life dates appear alongside community events on the homepage and Events page, retaining the old site’s 18:00 Amsterdam start at CSMN Home. Recipes remain available to editors outside the redesigned library. Old general videos are not mislabeled as songs. Legacy material can be enriched or adapted by editors later.
 
 ## Architecture
 

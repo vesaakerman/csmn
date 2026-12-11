@@ -33,11 +33,54 @@ test("Database policies isolate private data and enforce membership, authorship,
         "utf8",
       ),
     );
+    await db.exec(
+      await readFile(
+        new URL("../supabase/migrations/20261211104031_member_roles.sql", import.meta.url),
+        "utf8",
+      ),
+    );
     const as = async (id: string) => {
       await db.exec(
         `reset role;set role authenticated;select set_config('request.jwt.claim.sub','${id}',false);`,
       );
     };
+    assert.deepEqual(
+      (await db.query<{ role: string }>("select role from profiles")).rows.map(r => r.role),
+      ["user", "user", "user"],
+      "Existing accounts receive the user role",
+    );
+    await as(alice);
+    await assert.rejects(
+      db.query("update profiles set role='administrator' where id=$1", [alice]),
+      /permission denied/,
+    );
+    await assert.rejects(
+      db.query("update profiles set first_name='Forged',role='administrator' where id=$1", [alice]),
+      /permission denied/,
+    );
+    await assert.rejects(
+      db.query("update profiles set id=$1 where id=$2", [bob, alice]),
+      /permission denied/,
+    );
+    // Normal profile fields still save, including privacy settings and photos.
+    await db.query("update profiles set bio='Hello',avatar_path='avatar.webp',visibility=$1,discoverable=false where id=$2", [
+      {email: false, hometown: false, location: false, education: false, work: false}, alice,
+    ]);
+    assert.equal((await db.query<{ bio: string }>("select bio from profiles")).rows[0].bio, "Hello");
+    await db.exec("reset role");
+    // Metadata supplied at signup must not grant an application role.
+    await db.query("update auth.users set raw_user_meta_data=$1 where id=$2", [{role: "administrator"}, alice]);
+    assert.equal((await db.query<{ role: string }>("select role from profiles where id=$1", [alice])).rows[0].role, "user");
+    await assert.rejects(db.exec("update profiles set role='owner'"), /invalid input value for enum/);
+    await db.query("update profiles set role='administrator' where id=$1", [bob]);
+    await as(bob);
+    const administratorProfile = await db.query<{ id: string; role: string }>("select id,role from profiles");
+    assert.deepEqual(administratorProfile.rows, [{id: bob, role: "administrator"}], "Administrators still read only their own private profile");
+    await assert.rejects(
+      db.query("update profiles set role='user' where id=$1", [bob]),
+      /permission denied/,
+    );
+    await db.exec("reset role");
     // Defaults apply at account creation, while saved privacy choices survive.
     const sharingDefaults = await readFile(
       new URL(
@@ -57,6 +100,8 @@ test("Database policies isolate private data and enforce membership, authorship,
     await db.query("insert into auth.users(id,email) values($1,$2)", [
       newMember, "new@private.test",
     ]);
+    assert.equal((await db.query<{ role: string }>("select role from profiles where id=$1", [newMember])).rows[0].role, "user");
+    assert.equal(blankProfile(newMember).role, "user");
     const newProfile = (await db.query<{
       visibility: Record<string, boolean>;
       discoverable: boolean;

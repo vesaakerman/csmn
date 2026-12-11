@@ -26,6 +26,21 @@ After the migrations above, run [`supabase/migrations/20261210184504_profile_sha
 
 This changes database defaults only; existing profiles keep their saved choices. It applies to accounts created afterward through either the dashboard or the administrator script. Map pins still require city coordinates and shared location. Fresh demo profiles use the same defaults; saved demo profiles keep their preferences.
 
+### User and administrator roles
+
+Run [`supabase/migrations/20261211104031_member_roles.sql`](supabase/migrations/20261211104031_member_roles.sql) once after the earlier migrations. It adds `role` to **Table Editor → public.profiles**, with two values: `user` and `administrator`. All existing and new accounts start as `user`; nobody is automatically promoted.
+
+To appoint an administrator:
+
+1. Find the account's user ID in **Authentication → Users**.
+2. Open **Table Editor → profiles**, find the row with that `id`, and change `role` to `administrator`. Save it. Use the user ID to identify the account; the profile contact email can differ from its login email.
+3. Refresh the CSMN application. The account menu (avatar at the top right) now includes **Backend**, which opens the embedded Sanity Studio at `/admin`.
+4. Sign in to Sanity using an account that has access to this Sanity project/dataset. A CSMN administrator role does not create a Sanity account or grant Sanity permissions.
+
+To remove backend access, set the role back to `user`. Every server request to `/admin` and its nested routes verifies the signed-in user and reads the current database role. Pending first-password-change accounts must complete setup first. Members cannot change roles through Personal information or the Data API, and administrators do not gain access to other members' private data. Role changes are a trusted project-owner operation in Supabase; they are not an in-app user-management feature.
+
+The embedded backend requires live Supabase authentication; demo mode does not grant access. `npm run studio` remains available for running Sanity Studio separately, where Sanity controls access. Existing external Sanity Studio access is governed by Sanity's own project permissions.
+
 ### Administrator-created accounts
 
 For a new member, open **Supabase → Authentication → Users → Add user → Create new user**. Enter their email address and a unique temporary password of at least 12 characters. Select the option to auto-confirm their email. Use **Create**, not **Invite** (invites send email). Confirm the person's identity and address before issuing credentials; this flow does not verify ownership by sending an email.
@@ -97,7 +112,7 @@ You can connect Sanity **before** creating Supabase and keep demo members enable
 
 4. Add `http://127.0.0.1:3000` and the production origin to the project’s CORS allowlist for Studio, with credentials enabled. Add localhost:3333 only if running the optional separate Studio.
 5. Restart the application and open `/songs` and `/studies`. The library will now read published Sanity data. A fetch failure displays an error instead of fictional replacements.
-6. Open `/admin` and sign in with a Sanity editor account. Supabase member accounts do not grant editorial access. You can also use `npm run studio` with the same environment variables to run Studio separately.
+6. Sign in to CSMN with an account whose profile role is `administrator`, then choose **Backend** in the account menu (or open `/admin`). Sign in there with a Sanity editor account. Supabase administrator status does not itself grant Sanity editorial access. You can also use `npm run studio` with the same environment variables to run Studio separately.
 
 ### Existing document compatibility
 
@@ -105,10 +120,15 @@ You can connect Sanity **before** creating Supabase and keep demo members enable
 | ---------------------------------------------- | ------------------------------------------------------------------------------------ |
 | `video` in English/Chinese worship collections | Appears as a song; supports the same song metadata fields as new songs              |
 | `topicalStudy`                                 | Appears as a study with its uploaded file                                            |
-| `chineseRecipe`, `discoverLifeDate`            | Preserved in Studio; no destructive migration                                        |
+| `chineseRecipe`                               | Preserved in Studio                                                                  |
+| `discoverLifeDate`                             | Appears on the homepage and Events page, using the existing 18:00 start at CSMN Home   |
 | New `song`                                     | Adds structured themes, language, author, lyrics, instrumental upload, and video URL |
 | New `study`                                    | Adds themes, language, day count, readable study content, and optional resource file |
 | New `communityEvent`                           | Event description, time, place, category; member registrations stay in Supabase      |
+
+In Backend, **Songs** includes existing worship videos and new song documents; **Studies** includes existing topical studies and new study documents. **Events** includes both existing Discover Life evenings and community events. Create new events here and edit their title, beginning date/time, optional end date/time, description, location, and category. Time pickers and the website display Europe/Amsterdam time. End times must follow the beginning time. Existing document types and IDs remain intact, preserving registrations. The original Discover Life date is retained for compatibility with the previous website; the new site uses the editable beginning date/time.
+
+Existing Discover Life entries were backfilled with their current title, 18:00 beginning time, CSMN Home location, and description using `scripts/backfill-event-fields.ts`. The script saves a local backup, checks for unpublished edits and concurrent changes, and fills only empty fields. End times are optional and remain unset until entered by an editor.
 
 Published content is read at request time, so a Netlify rebuild webhook is not needed for each editorial change. Reload/navigate to see newly published material. Current page contents do not receive Sanity live-preview subscriptions. Content IDs are used for favourites; retain IDs when adapting content so existing saves remain valid.
 
@@ -116,7 +136,7 @@ The PDF’s existing songs are examples, not licensed media assets. Add authoris
 
 ### Song metadata and theme filters
 
-In `/admin`, open an existing **Video** in an English/Chinese worship collection, or a new **Song**. Both now provide language, English and Chinese titles, theme checkboxes, songwriter and performer credits, recording duration, lyrics and instrumental audio. Use one Chinese title for the character-count filter. Themes can overlap; leave unknown credits blank.
+In `/admin`, open **Songs** and select an existing song or create a new one. Both existing worship videos and new song documents provide language, English and Chinese titles, theme checkboxes, songwriter and performer credits, recording duration, lyrics and instrumental audio. Use one Chinese title for the character-count filter. Themes can overlap; leave unknown credits blank.
 
 The December 2026 metadata plan covers 103 existing worship videos. It adds themes, language, English titles and the duration of each linked recording, plus Chinese titles and verified credits where available. Themes are editorial classifications. **Metadata sources** and **Metadata notes** retain the evidence and any uncertainty for editors; the full source list and notes stay in Studio. Lyrics and instrumental recordings need to be supplied separately with permission to share them.
 

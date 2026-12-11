@@ -76,6 +76,7 @@ export const demoMembers: Member[] = [
 ];
 export const blankProfile = (id: string, email = ""): Profile => ({
   id,
+  role: "user",
   first_name: "",
   last_name: "",
   avatar_url: null,

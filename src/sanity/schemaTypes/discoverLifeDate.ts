@@ -1,32 +1,14 @@
 import { defineField, defineType } from "sanity";
+import { eventFields, eventPreview } from "./eventFields";
 
 export const discoverLifeDate = defineType({
   name: "discoverLifeDate",
   title: "Discover Life evening",
   type: "document",
-  orderings: [
-    {
-      title: "Date, oldest first",
-      name: "dateAsc",
-      by: [{ field: "date", direction: "asc" }],
-    },
-  ],
   fields: [
-    defineField({
-      name: "date",
-      title: "Date",
-      type: "date",
-      validation: (Rule) => Rule.required(),
-    }),
+    ...eventFields(),
+    // Retain the original date for compatibility with the previous website.
+    defineField({ name: "date", title: "Original date", type: "date", hidden: true, readOnly: true }),
   ],
-  preview: {
-    select: {
-      date: "date",
-    },
-    prepare({ date }) {
-      return {
-        title: date ? `Discover Life - ${date}` : "Discover Life evening",
-      };
-    },
-  },
+  preview: eventPreview,
 });

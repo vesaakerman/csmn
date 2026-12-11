@@ -25,6 +25,11 @@ export async function proxy(request: NextRequest) {
     },
   );
   await db.auth.getUser();
+  if (
+    request.nextUrl.pathname === "/admin" ||
+    request.nextUrl.pathname.startsWith("/admin/")
+  )
+    response.headers.set("Cache-Control", "private, no-store");
   return response;
 }
 export const config = {

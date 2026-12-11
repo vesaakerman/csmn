@@ -37,6 +37,7 @@ export type CommunityEvent = {
   title: string;
   description: string;
   startsAt: string;
+  endsAt?: string;
   location: string;
   category: string;
 };
@@ -46,8 +47,10 @@ export type Catalog = {
   source: "demo" | "sanity" | "unconfigured" | "error";
   error?: string;
 };
+export type MemberRole = "user" | "administrator";
 export type Profile = {
   id: string;
+  role: MemberRole;
   first_name: string;
   last_name: string;
   avatar_url: string | null;
@@ -73,7 +76,13 @@ export type Member = Pick<
   Partial<
     Omit<
       Profile,
-      "id" | "first_name" | "last_name" | "avatar_url" | "bio" | "visibility"
+      | "id"
+      | "first_name"
+      | "last_name"
+      | "avatar_url"
+      | "bio"
+      | "visibility"
+      | "role"
     >
   >;
 export type SavedItem = { resource_id: string; kind: "song" | "study" };

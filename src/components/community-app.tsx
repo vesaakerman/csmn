@@ -19,6 +19,7 @@ import {
   LogOut,
   Check,
   AlertCircle,
+  Database,
 } from "lucide-react";
 import { CommunityProvider, useCommunity } from "@/lib/community-store";
 import { isDemo } from "@/lib/supabase";
@@ -309,6 +310,17 @@ function Shell({ catalog }: { catalog: Catalog }) {
                       <Settings size={16} />
                       Settings
                     </Link>
+                    {!isDemo && state.profile.role === "administrator" && (
+                      <Link
+                        href="/admin"
+                        prefetch={false}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                      >
+                        <Database size={16} />
+                        Backend
+                      </Link>
+                    )}
                     {!isDemo && (
                       <button
                         onClick={async () => {

@@ -1,3 +1,4 @@
+import { eventFields, eventPreview } from "./eventFields";
 import { defineField, defineType } from "sanity";
 import { songMetadataFields, themeField } from "./songMetadata";
 const common = [
@@ -78,43 +79,8 @@ export const study = defineType({
 });
 export const communityEvent = defineType({
   name: "communityEvent",
-  title: "Community event",
+  title: "Event",
   type: "document",
-  fields: [
-    defineField({
-      name: "title",
-      type: "string",
-      validation: (r) => r.required(),
-    }),
-    defineField({
-      name: "description",
-      type: "text",
-      rows: 6,
-      validation: (r) => r.required(),
-    }),
-    defineField({
-      name: "startsAt",
-      type: "datetime",
-      validation: (r) => r.required(),
-    }),
-    defineField({
-      name: "location",
-      type: "string",
-      validation: (r) => r.required(),
-    }),
-    defineField({
-      name: "category",
-      type: "string",
-      options: {
-        list: [
-          "Community dinner",
-          "Meet & greet",
-          "Outdoors",
-          "Bible study",
-          "Retreat",
-          "Other",
-        ],
-      },
-    }),
-  ],
+  fields: eventFields(),
+  preview: eventPreview,
 });
