@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import {
   Music2,
@@ -7,8 +7,6 @@ import {
   Plus,
   Clock3,
   BookOpen,
-  Search,
-  SlidersHorizontal,
   ChevronLeft,
   FolderHeart,
   Download,
@@ -20,7 +18,7 @@ import {
 import type { Catalog, Resource } from "@/lib/types";
 import { themes, filterResources, mediaEmbed, safeUrl } from "@/lib/utils";
 import { useCommunity } from "@/lib/community-store";
-import { Empty, PageTitle, SearchBox, Modal, Field, Confirm } from "./ui";
+import { Empty, SearchBox, Modal, Field, Confirm } from "./ui";
 export function LibraryView({
   catalog,
   kind,
@@ -36,18 +34,24 @@ export function LibraryView({
     [letter, setLetter] = useState(""),
     [count, setCount] = useState(""),
     [collection, setCollection] = useState(""),
-    [create, setCreate] = useState(false),
-    [name, setName] = useState(""),
-    [deleting, setDeleting] = useState(false);
+    [deleting, setDeleting] = useState(false),
+    [showSaved, setShowSaved] = useState(false),
+    [managing, setManaging] = useState<Resource | null>(null);
+  const resultsRef = useRef<HTMLElement>(null);
   const noun = kind === "song" ? "songs" : "studies",
     listNoun = kind === "song" ? "playlist" : "study list";
   const collections = state?.collections.filter((x) => x.kind === kind) || [];
-  const searchAllSongs =
-    savedOnly &&
-    kind === "song" &&
-    Boolean(query.trim() || theme || letter || count);
-  const restrictToSaved = savedOnly && !searchAllSongs;
-  const activeCollection = searchAllSongs ? "" : collection;
+  const savedCount =
+    state?.saved.filter((item) => item.kind === kind).length || 0;
+  const searchAllResources =
+    savedOnly && Boolean(query.trim() || theme || letter || count);
+  const restrictToSaved = savedOnly && !searchAllResources;
+  const activeCollection =
+    !searchAllResources && collections.some((c) => c.id === collection)
+      ? collection
+      : "";
+  const showResults =
+    !savedOnly || showSaved || Boolean(activeCollection) || searchAllResources;
   const base = catalog.resources.filter(
     (r) =>
       r.kind === kind &&
@@ -64,92 +68,84 @@ export function LibraryView({
     setLetter("");
     setCount("");
     setCollection("");
+    setShowSaved(false);
   };
+  useEffect(() => {
+    if (
+      savedOnly &&
+      (activeCollection || showSaved || theme || letter || count)
+    ) {
+      resultsRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  }, [savedOnly, activeCollection, showSaved, theme, letter, count]);
   return (
     <>
-      <PageTitle
-        eyebrow={kind === "song" ? "WORSHIP & REFLECTION" : "GROW IN FAITH"}
-        title={
-          savedOnly
-            ? `Your saved ${noun}`
-            : kind === "song"
-              ? "A song for every season."
-              : "Space to explore. Room to grow."
-        }
-        description={
-          savedOnly
-            ? `The ${noun} you love, together in one place.`
-            : kind === "song"
-              ? "Find words for your worship, comfort for your day, and something new to sing."
-              : "Discover thoughtful studies for your quiet moments and shared conversations."
-        }
-        actions={
-          <Link
-            className="button"
-            href={`/${noun}${savedOnly ? "" : "/saved"}`}
-          >
-            {savedOnly ? <Search size={17} /> : <Heart size={17} />}{" "}
-            {savedOnly ? `Explore ${noun}` : `Saved ${noun}`}
-          </Link>
-        }
-      />
-      <div className="library-tabs">
-        <Link className={!savedOnly ? "selected" : ""} href={`/${noun}`}>
-          Explore {noun}
-        </Link>
-        <Link className={savedOnly ? "selected" : ""} href={`/${noun}/saved`}>
-          Saved {noun}
-          <span>{state?.saved.filter((x) => x.kind === kind).length || 0}</span>
-        </Link>
+      <div className="saved-library-toolbar browse-toolbar">
+        <SearchBox
+          value={query}
+          onChange={(value) => {
+            setQuery(value);
+            setCollection("");
+            setShowSaved(false);
+          }}
+          placeholder={`Search all ${noun}…`}
+        />
       </div>
       {savedOnly && (
-        <section className="collection-panel">
-          <div className="section-label">
-            <FolderHeart size={18} />
-            <h2>Your {listNoun}s</h2>
-            <button className="text-button" onClick={() => setCreate(true)}>
-              <Plus size={16} />
-              New {listNoun}
-            </button>
-          </div>
-          <div className="chips">
+        <section className="saved-collection-panel library-collections">
+          <h2 className="saved-browse-heading">
+            By {kind === "song" ? "Playlist" : "Study List"}
+          </h2>
+          <div className="saved-collection-grid">
             <button
-              className={`chip ${!searchAllSongs && !collection ? "selected" : ""}`}
+              className={`saved-collection-tile all-saved-tile ${showSaved && !searchAllResources && !activeCollection ? "selected" : ""}`}
+              aria-pressed={
+                showSaved && !searchAllResources && !activeCollection
+              }
               onClick={() => {
-                if (kind === "song") clear();
-                else setCollection("");
+                clear();
+                setShowSaved(true);
               }}
             >
-              All saved {noun}
+              <strong>All saved {noun}</strong>
+              <small>
+                {savedCount} {savedCount === 1 ? kind : noun}
+              </small>
             </button>
-            {collections.map((c) => (
-              <button
-                key={c.id}
-                className={`chip ${!searchAllSongs && collection === c.id ? "selected" : ""}`}
-                onClick={() => {
-                  if (kind === "song") clear();
-                  setCollection(c.id);
-                }}
-              >
-                {c.name}
-              </button>
-            ))}
+            {collections.map((c, i) => {
+              const itemCount =
+                state?.collectionItems.filter(
+                  (item) => item.collection_id === c.id,
+                ).length || 0;
+              return (
+                <button
+                  key={c.id}
+                  className={`saved-collection-tile collection-color-${i % 3} ${activeCollection === c.id ? "selected" : ""}`}
+                  aria-pressed={activeCollection === c.id}
+                  onClick={() => {
+                    clear();
+                    setCollection(c.id);
+                  }}
+                >
+                  <strong>{c.name}</strong>
+                  <small>
+                    {itemCount} {itemCount === 1 ? kind : noun}
+                  </small>
+                </button>
+              );
+            })}
           </div>
-          {activeCollection && (
-            <button
-              className="text-button subtle"
-              onClick={() => setDeleting(true)}
-            >
-              <Trash2 size={14} />
-              Delete {listNoun}
-            </button>
-          )}
         </section>
       )}
-      <section className="filter-panel" aria-label="Library filters">
+      <section
+        className="filter-panel saved-browse-filters library-browse-filters"
+        aria-label="Library filters"
+      >
         <div className="section-label">
-          <SlidersHorizontal size={17} />
-          <h2>Find your {kind === "song" ? "next song" : "next study"}</h2>
+          <h2 className="saved-browse-heading">By Themes</h2>
           {(theme || letter || count || query || collection) && (
             <button className="text-button" onClick={clear}>
               Clear filters
@@ -162,17 +158,20 @@ export function LibraryView({
               key={t}
               aria-pressed={theme === t}
               className={`theme theme-${i} ${theme === t ? "chosen" : ""}`}
-              onClick={() => setTheme(theme === t ? "" : t)}
+              onClick={() => {
+                setTheme(theme === t ? "" : t);
+                setCollection("");
+                setShowSaved(false);
+              }}
             >
-              <span className="theme-symbol">
-                {["♡", "✧", "❋", "⌁", "☼", "✦"][i]}
-              </span>
               {t}
             </button>
           ))}
         </div>
         <div className="alphabet-row">
-          <span>English · A–Z</span>
+          <h2 className="saved-browse-heading">
+            By Alphabet (English {kind === "song" ? "Songs" : "Studies"})
+          </h2>
           <div>
             {"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map((l) => (
               <button
@@ -182,6 +181,8 @@ export function LibraryView({
                 onClick={() => {
                   setLetter(letter === l ? "" : l);
                   setCount("");
+                  setCollection("");
+                  setShowSaved(false);
                 }}
               >
                 {l}
@@ -190,7 +191,9 @@ export function LibraryView({
           </div>
         </div>
         <div className="alphabet-row">
-          <span>中文 · Character count</span>
+          <h2 className="saved-browse-heading">
+            By Character Count (Chinese {kind === "song" ? "Songs" : "Studies"})
+          </h2>
           <div>
             {["1–3", "4", "5", "6", "7", "8", "9+"].map((n) => (
               <button
@@ -200,6 +203,8 @@ export function LibraryView({
                 onClick={() => {
                   setCount(count === n ? "" : n);
                   setLetter("");
+                  setCollection("");
+                  setShowSaved(false);
                 }}
               >
                 {n}
@@ -208,149 +213,125 @@ export function LibraryView({
           </div>
         </div>
       </section>
-      <section className="card library-results">
-        <div className="results-heading">
-          <h2>
-            {searchAllSongs
-              ? `All songs${theme ? ` · ${theme}` : ""}`
-              : activeCollection
-                ? collections.find((x) => x.id === activeCollection)?.name
-                : theme || `All ${restrictToSaved ? "saved " : ""}${noun}`}{" "}
-            <span className="count-badge">{results.length}</span>
-          </h2>
-          <SearchBox
-            value={query}
-            onChange={setQuery}
-            placeholder={`Search ${noun}, themes, or authors`}
-          />
-        </div>
-        {results.length ? (
-          <div className="resource-table">
-            <div className="resource-table-head">
-              <span>{kind === "song" ? "SONG" : "STUDY"}</span>
-              <span>THEMES</span>
-              <span>{kind === "song" ? "LENGTH" : "PLAN"}</span>
-              <span>{kind === "song" ? "SONGWRITER" : "AUTHOR"}</span>
-              <span />
-            </div>
-            {results.map((r, i) => (
-              <div className="resource-row" key={r.id}>
-                <Link
-                  href={
-                    (kind === "study" && safeUrl(r.fileUrl)) ||
-                    `/${noun}/${encodeURIComponent(r.id)}`
-                  }
-                  target={
-                    kind === "study" && safeUrl(r.fileUrl)
-                      ? "_blank"
-                      : undefined
-                  }
-                  rel={kind === "study" ? "noopener noreferrer" : undefined}
-                  prefetch={kind === "study" ? false : undefined}
-                  title={
-                    kind === "study" && safeUrl(r.fileUrl)
-                      ? "Open original file in a new tab"
-                      : undefined
-                  }
-                  className="resource-name"
-                >
-                  <span className={`resource-icon tint-${i % 4}`}>
-                    {kind === "song" ? (
-                      <Music2 size={19} />
-                    ) : (
-                      <BookOpen size={19} />
-                    )}
-                  </span>
-                  <span>
-                    <strong>{r.title}</strong>
-                    <small>{r.language === "zh" ? "中文" : "English"}</small>
-                  </span>
-                </Link>
-                <span className="table-themes">
-                  {r.themes.slice(0, 2).join(" · ")}
-                </span>
-                <span className="resource-length">
-                  {kind === "song"
-                    ? r.duration || "—"
-                    : r.days
-                      ? `${r.days} days`
-                      : "Read"}
-                </span>
-                <span className="resource-author">{r.author || "—"}</span>
-                <button
-                  className={`icon-button save-button ${state?.saved.some((s) => s.resource_id === r.id) ? "saved" : ""}`}
-                  aria-label={`${state?.saved.some((s) => s.resource_id === r.id) ? "Unsave" : "Save"} ${r.title}`}
-                  disabled={busy}
-                  onClick={() => void act("save", { id: r.id, kind })}
-                >
-                  <Heart size={18} />
-                </button>
-              </div>
-            ))}
+      {showResults && (
+        <section ref={resultsRef} className="card library-results">
+          <div className="results-heading">
+            <h2>
+              {searchAllResources
+                ? `All ${noun}${theme ? ` · ${theme}` : ""}`
+                : activeCollection
+                  ? collections.find((x) => x.id === activeCollection)?.name
+                  : theme ||
+                    `All ${restrictToSaved ? "saved " : ""}${noun}`}{" "}
+              <span className="count-badge">{results.length}</span>
+            </h2>
+            {savedOnly && activeCollection && (
+              <button
+                className="text-button subtle"
+                onClick={() => setDeleting(true)}
+              >
+                <Trash2 size={14} /> Delete {listNoun}
+              </button>
+            )}
           </div>
-        ) : (
-          <Empty
-            title={
-              restrictToSaved && !state?.saved.some((s) => s.kind === kind)
-                ? `Make this space yours`
-                : "No matches just yet"
-            }
-          >
-            <p>
-              {restrictToSaved
-                ? `Save a ${kind} with the heart button, or try different filters.`
-                : "Try a different title, theme, or language filter."}
-            </p>
-            <button className="button" onClick={clear}>
-              Clear filters
-            </button>
-          </Empty>
-        )}
-      </section>
-      {create && (
-        <Modal title={`Create a ${listNoun}`} onClose={() => setCreate(false)}>
-          <form
-            onSubmit={async (e) => {
-              e.preventDefault();
-              if (
-                await act(
-                  "collection",
-                  { name: name.trim(), kind },
-                  `${kind === "song" ? "Playlist" : "Study list"} created`,
-                )
-              ) {
-                setCreate(false);
-                setName("");
-              }
-            }}
-          >
-            <Field label="Name">
-              <input
-                autoFocus
-                required
-                maxLength={80}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                placeholder="e.g. Quiet mornings"
-              />
-            </Field>
-            <div className="form-actions">
-              <button
-                type="button"
-                className="button"
-                onClick={() => setCreate(false)}
-              >
-                Cancel
-              </button>
-              <button
-                disabled={busy || !name.trim()}
-                className="button primary"
-              >
-                Create {listNoun}
-              </button>
+          {results.length ? (
+            <div className="resource-table">
+              <div className="resource-table-head">
+                <span>{kind === "song" ? "SONG" : "STUDY"}</span>
+                <span>THEMES</span>
+                <span>{kind === "song" ? "LENGTH" : "PLAN"}</span>
+                <span>{kind === "song" ? "SONGWRITER" : "AUTHOR"}</span>
+                <span />
+              </div>
+              {results.map((r, i) => (
+                <div className="resource-row" key={r.id}>
+                  <Link
+                    href={
+                      (kind === "study" && safeUrl(r.fileUrl)) ||
+                      `/${noun}/${encodeURIComponent(r.id)}`
+                    }
+                    target={
+                      kind === "study" && safeUrl(r.fileUrl)
+                        ? "_blank"
+                        : undefined
+                    }
+                    rel={kind === "study" ? "noopener noreferrer" : undefined}
+                    prefetch={kind === "study" ? false : undefined}
+                    title={
+                      kind === "study" && safeUrl(r.fileUrl)
+                        ? "Open original file in a new tab"
+                        : undefined
+                    }
+                    className="resource-name"
+                  >
+                    <span className={`resource-icon tint-${i % 4}`}>
+                      {kind === "song" ? (
+                        <Music2 size={19} />
+                      ) : (
+                        <BookOpen size={19} />
+                      )}
+                    </span>
+                    <span>
+                      <strong>{r.title}</strong>
+                      <small>{r.language === "zh" ? "中文" : "English"}</small>
+                    </span>
+                  </Link>
+                  <span className="table-themes">
+                    {r.themes.slice(0, 2).join(" · ")}
+                  </span>
+                  <span className="resource-length">
+                    {kind === "song"
+                      ? r.duration || "—"
+                      : r.days
+                        ? `${r.days} days`
+                        : "Read"}
+                  </span>
+                  <span className="resource-author">{r.author || "—"}</span>
+                  <div className="resource-save-actions">
+                    <button
+                      className={`icon-button save-button ${state?.saved.some((s) => s.resource_id === r.id) ? "saved" : ""}`}
+                      aria-label={`Choose ${kind === "song" ? "playlists" : "study lists"} for ${r.title}`}
+                      disabled={busy}
+                      onClick={async () => {
+                        if (
+                          !state?.saved.some((s) => s.resource_id === r.id) &&
+                          !(await act("save", { id: r.id, kind }))
+                        )
+                          return;
+                        setManaging(r);
+                      }}
+                    >
+                      <Heart size={18} />
+                    </button>
+                  </div>
+                </div>
+              ))}
             </div>
-          </form>
-        </Modal>
+          ) : (
+            <Empty
+              title={
+                restrictToSaved && !state?.saved.some((s) => s.kind === kind)
+                  ? `Make this space yours`
+                  : "No matches just yet"
+              }
+            >
+              <p>
+                {restrictToSaved
+                  ? `Save a ${kind} with the heart button, or try different filters.`
+                  : "Try a different title, theme, or language filter."}
+              </p>
+              <button className="button" onClick={clear}>
+                Clear filters
+              </button>
+            </Empty>
+          )}
+        </section>
+      )}
+      {managing && (
+        <ResourceSaveModal
+          resource={managing}
+          onClose={() => setManaging(null)}
+        />
       )}
       {deleting && (
         <Confirm
@@ -394,8 +375,7 @@ export function ResourceView({
     embed = mediaEmbed(r.videoUrl),
     audio = safeUrl(r.audioUrl),
     file = safeUrl(r.fileUrl),
-    lyricsLink = kind === "song" ? safeUrl(r.lyricsUrl) : undefined,
-    lists = state?.collections.filter((x) => x.kind === kind) || [];
+    lyricsLink = kind === "song" ? safeUrl(r.lyricsUrl) : undefined;
   return (
     <>
       <Link className="back-link" href={`/${noun}`}>
@@ -450,9 +430,12 @@ export function ResourceView({
           </div>
           <button
             className={`button ${saved ? "soft" : "primary"} full-width`}
-            onClick={() =>
-              state ? setSaving(true) : void act("save", { id, kind })
-            }
+            disabled={busy}
+            onClick={async () => {
+              if (!saved && !(await act("save", { id, kind }))) return;
+              if (state) setSaving(true);
+              else await act("save", { id, kind });
+            }}
           >
             <Heart size={17} fill={saved ? "currentColor" : "none"} />
             {saved ? "Saved · manage lists" : `Save ${kind}`}
@@ -592,51 +575,182 @@ export function ResourceView({
         </article>
       </div>
       {saving && (
-        <Modal title={`Save “${r.title}”`} onClose={() => setSaving(false)}>
-          <button
-            disabled={busy}
-            className={`save-option ${saved ? "checked" : ""}`}
-            onClick={() => void act("save", { id, kind })}
-          >
-            <Heart size={19} />
-            <span>All saved {noun}</span>
-            {saved && <Check size={18} />}
-          </button>
-          {lists.map((l) => {
-            const checked = state?.collectionItems.some(
-              (x) => x.collection_id === l.id && x.resource_id === id,
-            );
-            return (
-              <button
-                key={l.id}
-                disabled={busy}
-                className={`save-option ${checked ? "checked" : ""}`}
-                onClick={() =>
-                  void act("collectionItem", {
-                    id,
-                    kind,
-                    collectionId: l.id,
-                    remove: checked,
-                  })
-                }
-              >
-                <FolderHeart size={19} />
-                <span>{l.name}</span>
-                {checked && <Check size={18} />}
-              </button>
-            );
-          })}
-          <p className="muted small">
-            Create {kind === "song" ? "playlists" : "study lists"} from your
-            saved {noun} page.
-          </p>
-          <div className="form-actions">
-            <button className="button primary" onClick={() => setSaving(false)}>
-              Done
-            </button>
-          </div>
-        </Modal>
+        <ResourceSaveModal resource={r} onClose={() => setSaving(false)} />
       )}
     </>
+  );
+}
+
+function ResourceSaveModal({
+  resource: r,
+  onClose,
+}: {
+  resource: Resource;
+  onClose: () => void;
+}) {
+  const { state, act, busy } = useCommunity();
+  const { id, kind } = r;
+  const [creating, setCreating] = useState(false);
+  const [name, setName] = useState("");
+  const [creatingBusy, setCreatingBusy] = useState(false);
+  const [createError, setCreateError] = useState("");
+  const createdCollection = useRef<string | null>(null);
+  const disabled = busy || creatingBusy;
+  const noun = kind === "song" ? "songs" : "studies";
+  const listNoun = kind === "song" ? "playlist" : "study list";
+  const listTitle = kind === "song" ? "Playlist" : "Study list";
+  const listPlural = kind === "song" ? "playlists" : "study lists";
+  const saved = state?.saved.some((item) => item.resource_id === id);
+  const lists = state?.collections.filter((list) => list.kind === kind) || [];
+  return (
+    <Modal
+      title={`${kind === "song" ? "Playlists" : "Study lists"} for “${r.title}”`}
+      onClose={onClose}
+    >
+      {lists.map((l) => {
+        const checked = state?.collectionItems.some(
+          (x) => x.collection_id === l.id && x.resource_id === id,
+        );
+        return (
+          <button
+            key={l.id}
+            disabled={disabled}
+            className={`save-option ${checked ? "checked" : ""}`}
+            aria-pressed={Boolean(checked)}
+            onClick={() =>
+              void act("collectionItem", {
+                id,
+                kind,
+                collectionId: l.id,
+                remove: checked,
+              })
+            }
+          >
+            <FolderHeart size={19} />
+            <span>{l.name}</span>
+            {checked && <Check size={18} />}
+          </button>
+        );
+      })}
+      {creating ? (
+        <form
+          className="new-collection-form"
+          onSubmit={async (event) => {
+            event.preventDefault();
+            if (disabled || !name.trim()) return;
+            setCreatingBusy(true);
+            setCreateError("");
+            try {
+              const collectionId =
+                createdCollection.current || crypto.randomUUID();
+              if (!createdCollection.current) {
+                if (
+                  !(await act("collection", {
+                    id: collectionId,
+                    name: name.trim(),
+                    kind,
+                  }))
+                ) {
+                  setCreateError(
+                    `Could not create the ${listNoun}. Please try again.`,
+                  );
+                  return;
+                }
+                createdCollection.current = collectionId;
+              }
+              if (
+                !(await act(
+                  "collectionItem",
+                  { id, kind, collectionId },
+                  `${listTitle} created and ${kind} added`,
+                ))
+              ) {
+                setCreateError(
+                  `The ${listNoun} was created, but the ${kind} could not be added. Try again to add it.`,
+                );
+                return;
+              }
+              createdCollection.current = null;
+              setName("");
+              setCreating(false);
+            } finally {
+              setCreatingBusy(false);
+            }
+          }}
+        >
+          <Field label={`${listTitle} name`}>
+            <input
+              autoFocus
+              required
+              maxLength={80}
+              value={name}
+              disabled={disabled || Boolean(createdCollection.current)}
+              onChange={(event) => setName(event.target.value)}
+              placeholder="e.g. Quiet mornings"
+            />
+          </Field>
+          {createError && <p role="alert">{createError}</p>}
+          <div className="form-actions">
+            <button
+              type="button"
+              className="button"
+              disabled={disabled}
+              onClick={() => {
+                setCreating(false);
+                setName("");
+                setCreateError("");
+                createdCollection.current = null;
+              }}
+            >
+              Cancel
+            </button>
+            <button
+              className="button primary"
+              disabled={disabled || !name.trim()}
+            >
+              {createdCollection.current
+                ? `Retry adding ${kind}`
+                : `Create ${listNoun} and add ${kind}`}
+            </button>
+          </div>
+        </form>
+      ) : (
+        <button
+          className="save-option"
+          disabled={disabled}
+          onClick={() => setCreating(true)}
+        >
+          <Plus size={19} />
+          <span>New {listNoun}</span>
+        </button>
+      )}
+      <div className="form-actions">
+        {saved && (
+          <button
+            className="text-button subtle"
+            disabled={disabled}
+            onClick={async () => {
+              if (
+                await act(
+                  "save",
+                  { id, kind },
+                  `${kind === "song" ? "Song" : "Study"} removed from saved ${noun} and ${listPlural}`,
+                )
+              )
+                onClose();
+            }}
+          >
+            Remove saved {kind}
+          </button>
+        )}
+        <button
+          className="button primary"
+          disabled={disabled}
+          onClick={onClose}
+        >
+          Done
+        </button>
+      </div>
+    </Modal>
   );
 }

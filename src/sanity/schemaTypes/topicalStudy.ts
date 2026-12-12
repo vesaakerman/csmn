@@ -1,4 +1,5 @@
 import { defineField, defineType } from "sanity";
+import { studyMetadataFields } from "./studyMetadata";
 
 export const topicalStudy = defineType({
   name: "topicalStudy",
@@ -42,6 +43,7 @@ export const topicalStudy = defineType({
       },
       validation: (Rule) => Rule.required(),
     }),
+    ...studyMetadataFields(),
     defineField({
       name: "date",
       title: "Date",

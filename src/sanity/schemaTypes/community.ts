@@ -1,6 +1,7 @@
 import { eventFields, eventPreview } from "./eventFields";
 import { defineField, defineType } from "sanity";
-import { songMetadataFields, themeField } from "./songMetadata";
+import { songMetadataFields } from "./songMetadata";
+import { studyMetadataFields } from "./studyMetadata";
 const common = [
   defineField({
     name: "title",
@@ -13,19 +14,6 @@ const common = [
     options: { source: "title" },
     validation: (r) => r.required(),
   }),
-  defineField({
-    name: "language",
-    type: "string",
-    options: {
-      list: [
-        { title: "English", value: "en" },
-        { title: "中文", value: "zh" },
-      ],
-    },
-    initialValue: "en",
-    validation: (r) => r.required(),
-  }),
-  themeField(),
   defineField({ name: "author", type: "string", initialValue: "CSMN" }),
   defineField({ name: "description", type: "text", rows: 3 }),
 ];
@@ -34,9 +22,7 @@ export const song = defineType({
   title: "Song",
   type: "document",
   fields: [
-    ...common.filter(
-      (field) => !["language", "themes", "author"].includes(field.name),
-    ),
+    ...common.filter((field) => field.name !== "author"),
     ...songMetadataFields(),
     defineField({
       name: "videoUrl",
@@ -58,6 +44,7 @@ export const study = defineType({
       hidden: true,
     }),
     ...common,
+    ...studyMetadataFields(),
     defineField({
       name: "days",
       type: "number",

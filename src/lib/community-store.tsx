@@ -70,7 +70,7 @@ function demoAction(
       break;
     case "collection":
       s.collections.push({
-        id,
+        id: typeof a.id === "string" ? a.id : id,
         name: String(a.name),
         kind: a.kind as "song" | "study",
       });
@@ -299,7 +299,12 @@ async function liveAction(s: CommunityState, action: Action, a: Args) {
     case "collection":
       result = await db
         .from("collections")
-        .insert({ user_id: uid, name: a.name, kind: a.kind });
+        .insert({
+          ...(typeof a.id === "string" ? { id: a.id } : {}),
+          user_id: uid,
+          name: a.name,
+          kind: a.kind,
+        });
       break;
     case "deleteCollection":
       result = await db.from("collections").delete().eq("id", a.id);
@@ -449,6 +454,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
   const ref = useRef(state);
   ref.current = state;
   const mutating = useRef(false);
+  const libraryChannel = useRef<BroadcastChannel | null>(null);
   const generation = useRef(0);
   const notify = useCallback((text: string) => setNotice(text), []);
   useEffect(() => {
@@ -509,6 +515,20 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
       if (gen === generation.current) setLoading(false);
     }
   }, []);
+  // Tell other open CSMN tabs to reload after a successful library edit.
+  useEffect(() => {
+    if (isDemo || !state?.profile.id || typeof BroadcastChannel === "undefined")
+      return;
+    const channel = new BroadcastChannel(`csmn-library:${state.profile.id}`);
+    libraryChannel.current = channel;
+    channel.onmessage = (event) => {
+      if (event.data === "library-updated") void refresh();
+    };
+    return () => {
+      libraryChannel.current = null;
+      channel.close();
+    };
+  }, [state?.profile.id, refresh]);
   useEffect(() => {
     if (isDemo) {
       try {
@@ -587,7 +607,9 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
       .subscribe();
     // Reconcile deletions, profile changes, and expired signed avatar URLs as well.
     const poll = setInterval(reload, 60000);
+    window.addEventListener("focus", reload);
     return () => {
+      window.removeEventListener("focus", reload);
       clearTimeout(timer);
       clearInterval(poll);
       void db.removeChannel(channel);
@@ -610,6 +632,13 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
       } else {
         await liveAction(ref.current, action, args);
         await refresh();
+        if (
+          ["save", "collection", "collectionItem", "deleteCollection"].includes(
+            action,
+          )
+        ) {
+          libraryChannel.current?.postMessage("library-updated");
+        }
       }
       if (message) setNotice(message);
       return true;

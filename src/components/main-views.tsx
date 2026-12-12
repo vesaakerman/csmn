@@ -476,8 +476,11 @@ const newBooks = [
   "Revelation",
 ];
 export function BibleView({ testament }: { testament: string }) {
-  const [selected, setSelected] = useState("Psalms"),
-    [chapter, setChapter] = useState(23),
+  return <BibleReader key={testament} testament={testament} />;
+}
+function BibleReader({ testament }: { testament: string }) {
+  const [selected, setSelected] = useState<string | null>(null),
+    [chapter, setChapter] = useState(1),
     [version, setVersion] = useState("KJV");
   const books = testament === "new" ? newBooks : oldBooks;
   return (
@@ -521,68 +524,83 @@ export function BibleView({ testament }: { testament: string }) {
         </section>
         <section className="card reading-panel">
           <span className="eyebrow">SCRIPTURE READER</span>
-          <h2>{selected}</h2>
-          <div className="form-grid">
-            <Field label="Chapter">
-              <input
-                type="number"
-                min="1"
-                max="150"
-                value={chapter}
-                onChange={(e) => setChapter(Number(e.target.value))}
-              />
-            </Field>
-            <Field label="Translation">
-              <select
-                value={version}
-                onChange={(e) => setVersion(e.target.value)}
-              >
-                <option value="KJV">English · King James Version</option>
-                <option value="CUVS">中文 · 和合本（简体）</option>
-              </select>
-            </Field>
-          </div>
-          <p className="muted">
-            The full Bible opens on Bible Gateway in a new tab.
-          </p>
-          <a
-            className="button primary"
-            target="_blank"
-            rel="noopener noreferrer"
-            href={`https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${selected} ${Math.max(1, Math.min(150, chapter || 1))}`)}&version=${version}`}
-          >
-            <BookOpen size={17} />
-            Read this chapter <ExternalLink size={14} />
-          </a>
-          <div className="reading-text">
-            <section>
-              <h3>Psalm 23 · King James Version</h3>
-              <p>
-                The LORD is my shepherd; I shall not want.
-                <br />
-                <br />
-                He maketh me to lie down in green pastures: he leadeth me beside
-                the still waters.
-                <br />
-                <br />
-                He restoreth my soul: he leadeth me in the paths of
-                righteousness for his name’s sake.
-                <br />
-                <br />
-                Yea, though I walk through the valley of the shadow of death, I
-                will fear no evil: for thou art with me; thy rod and thy staff
-                they comfort me.
-                <br />
-                <br />
-                Thou preparest a table before me in the presence of mine
-                enemies: thou anointest my head with oil; my cup runneth over.
-                <br />
-                <br />
-                Surely goodness and mercy shall follow me all the days of my
-                life: and I will dwell in the house of the LORD for ever.
+          {selected ? (
+            <>
+              <h2>{selected}</h2>
+              <div className="form-grid">
+                <Field label="Chapter">
+                  <input
+                    type="number"
+                    min="1"
+                    max="150"
+                    value={chapter}
+                    onChange={(e) => setChapter(Number(e.target.value))}
+                  />
+                </Field>
+                <Field label="Translation">
+                  <select
+                    value={version}
+                    onChange={(e) => setVersion(e.target.value)}
+                  >
+                    <option value="KJV">English · King James Version</option>
+                    <option value="CUVS">中文 · 和合本（简体）</option>
+                  </select>
+                </Field>
+              </div>
+              <p className="muted">
+                The full Bible opens on Bible Gateway in a new tab.
               </p>
-            </section>
-          </div>
+              <a
+                className="button primary"
+                target="_blank"
+                rel="noopener noreferrer"
+                href={`https://www.biblegateway.com/passage/?search=${encodeURIComponent(`${selected} ${Math.max(1, Math.min(150, chapter || 1))}`)}&version=${version}`}
+              >
+                <BookOpen size={17} />
+                Read this chapter <ExternalLink size={14} />
+              </a>
+              {selected === "Psalms" && chapter === 23 && version === "KJV" && (
+                <div className="reading-text">
+                  <section>
+                    <h3>Psalm 23 · King James Version</h3>
+                    <p>
+                      The LORD is my shepherd; I shall not want.
+                      <br />
+                      <br />
+                      He maketh me to lie down in green pastures: he leadeth me
+                      beside the still waters.
+                      <br />
+                      <br />
+                      He restoreth my soul: he leadeth me in the paths of
+                      righteousness for his name’s sake.
+                      <br />
+                      <br />
+                      Yea, though I walk through the valley of the shadow of
+                      death, I will fear no evil: for thou art with me; thy rod
+                      and thy staff they comfort me.
+                      <br />
+                      <br />
+                      Thou preparest a table before me in the presence of mine
+                      enemies: thou anointest my head with oil; my cup runneth
+                      over.
+                      <br />
+                      <br />
+                      Surely goodness and mercy shall follow me all the days of
+                      my life: and I will dwell in the house of the LORD for
+                      ever.
+                    </p>
+                  </section>
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              <h2>Choose a book</h2>
+              <p className="muted">
+                Select a book from the list, then choose a chapter to read.
+              </p>
+            </>
+          )}
         </section>
       </div>
     </>

@@ -165,6 +165,7 @@ function Shell({ catalog }: { catalog: Catalog }) {
             />
           ) : (
             <LibraryView
+              key={`${section}-${saved ? "saved" : "explore"}`}
               catalog={catalog}
               kind={section === "songs" ? "song" : "study"}
               savedOnly={saved}

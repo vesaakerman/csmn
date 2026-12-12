@@ -3707,3 +3707,88 @@ hr {
 .registration-table { width: 100%; border-collapse: collapse; text-align: left; }
 .registration-table th, .registration-table td { padding: 12px 8px; border-bottom: 1px solid #dfe7ec; vertical-align: top; overflow-wrap: anywhere; }
 .registration-table th { font-size: .85rem; }
+
+/* Saved-library browse pages follow the playlist/study-list mockups. */
+.saved-library-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 20px; margin-bottom: 30px; }
+.saved-library-toolbar h1 { font-size: 24px; margin-right: auto; }
+.saved-library-toolbar .see-all-saved { text-decoration: underline; font-size: 16px; }
+.saved-library-toolbar .search-box { width: 250px; background: white; box-shadow: 0 3px 12px #203b4b12; }
+.saved-collection-panel { margin-bottom: 32px; }
+.saved-browse-heading, .saved-browse-filters .section-label h2 { font-size: 23px; font-weight: 750; color: var(--blue); text-decoration: underline; text-underline-offset: 4px; margin-bottom: 18px; }
+.saved-collection-grid, .saved-browse-filters .theme-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px; }
+.saved-collection-tile, .saved-browse-filters .theme { min-height: 78px; border-radius: 7px; padding: 18px 12px; box-shadow: 0 3px 10px #203b4b1f; color: #172f3d; font-size: 20px; font-weight: 750; border: 2px solid transparent; overflow-wrap: anywhere; }
+.saved-collection-tile { display: flex; flex-direction: column; justify-content: center; align-items: center; gap: 5px; }
+.saved-collection-tile small { font-size: 12px; font-weight: 500; }
+.saved-collection-tile.selected, .saved-browse-filters .theme.chosen { border-color: var(--blue); }
+.saved-collection-tile:focus-visible, .saved-browse-filters button:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+.collection-color-0 { background: #c1e6f3; }
+.collection-color-1, .saved-browse-filters .theme-1, .saved-browse-filters .theme-5 { background: #ffe278; }
+.collection-color-2, .saved-browse-filters .theme-2 { background: #daf1ce; }
+.saved-collection-tile.new-collection { background: white; flex-direction: row; color: #607786; }
+.saved-browse-filters .theme-0 { background: #ffbebe; }
+.saved-browse-filters .theme-3 { background: #efd0ed; }
+.saved-browse-filters .theme-4 { background: #c8edf7; }
+.saved-browse-filters.filter-panel { padding: 0; border: 0; background: transparent; }
+.saved-browse-filters .section-label { margin-bottom: 0; }
+.saved-browse-filters .theme-grid { margin-bottom: 32px; }
+.saved-browse-filters .alphabet-row { display: block; padding: 0; margin-bottom: 30px; }
+.saved-browse-filters .alphabet-row > div { gap: 8px; }
+.saved-browse-filters .alphabet-row button { font-size: 18px; font-weight: 650; min-width: 30px; padding: 6px; }
+.library-results { scroll-margin-top: 110px; }
+.resource-save-actions { display: flex; align-items: center; gap: 4px; }
+@media (max-width: 900px) {
+  .saved-collection-grid, .saved-browse-filters .theme-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  .saved-library-toolbar .search-box { flex: 1 1 220px; }
+}
+@media (max-width: 540px) {
+  .saved-library-toolbar { gap: 14px; }
+  .saved-library-toolbar h1 { width: 100%; }
+  .saved-library-toolbar .search-box { width: 100%; flex-basis: 100%; }
+  .saved-collection-tile, .saved-browse-filters .theme { font-size: 16px; min-height: 76px; }
+  .saved-browse-heading, .saved-browse-filters .section-label h2 { font-size: 19px; }
+}
+
+@media (min-width: 851px) {
+  .resource-row, .resource-table-head { grid-template-columns: minmax(180px, 2fr) minmax(95px, 1fr) 65px minmax(100px, 1fr) 76px; }
+}
+@media (min-width: 641px) and (max-width: 850px) {
+  .resource-row, .resource-table-head { grid-template-columns: minmax(150px, 2fr) 1fr 60px 76px; }
+}
+.resource-save-actions { flex-shrink: 0; margin-left: auto; }
+
+.saved-library-toolbar.browse-toolbar { justify-content: flex-end; }
+.all-saved-tile { background: white; }
+.new-collection-form { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--line); }
+
+/* Songs and studies share a palette, layout, and compact type. */
+.library-collections .saved-browse-heading,
+.library-browse-filters .section-label h2 {
+  font-size: 15px;
+  letter-spacing: -0.2px;
+  margin-bottom: 18px;
+}
+.library-collections .saved-collection-tile,
+.library-browse-filters .theme {
+  font-size: 14px;
+  font-weight: 650;
+  min-height: 52px;
+  padding: 12px 10px;
+}
+.library-collections .saved-collection-tile strong { font-weight: 650; }
+.library-browse-filters .alphabet-row .saved-browse-heading {
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.library-browse-filters .alphabet-row button {
+  font-size: 12px;
+  font-weight: 500;
+  min-width: 25px;
+  padding: 3px 6px;
+}
+@media (max-width: 640px) {
+  .library-collections .saved-browse-heading,
+  .library-browse-filters .section-label h2 { font-size: 14px; }
+  .library-collections .saved-collection-tile,
+  .library-browse-filters .theme { font-size: 12px; padding: 10px 5px; }
+  .library-browse-filters .alphabet-row button { padding: 5px; }
+}
