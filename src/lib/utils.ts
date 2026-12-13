@@ -27,7 +27,7 @@ export function filterResources(
           ].join(" "),
         ).includes(normalizeSearch(query))) &&
       (!theme ||
-        normalizeThemes(r.themes).includes(normalizeThemes([theme])[0])) &&
+        normalizeThemes(r.themes, r.kind).includes(normalizeThemes([theme], r.kind)[0])) &&
       (!letter ||
         (r.language === "en" &&
           (r.titleEnglish || r.title).toUpperCase().startsWith(letter))) &&

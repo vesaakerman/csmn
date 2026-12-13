@@ -1,0 +1,74 @@
+{
+  "description": "Study topic replacements, classified from titles and previously extracted source material.",
+  "changes": [
+    {
+      "id": "topicalStudy.a-practical-guide-towards-daily-prayer",
+      "revision": "84pf4LGDvsOtRABymbtAfQ",
+      "title": "A practical guide towards daily prayer",
+      "before": [
+        "My shepherd"
+      ],
+      "after": [
+        "Prayer"
+      ]
+    },
+    {
+      "id": "topicalStudy.acts-17-fellowship-bible-study",
+      "revision": "YEngRyA45WR7VQNaN1WWsF",
+      "title": "Acts 17 - Fellowship Bible study",
+      "before": null,
+      "after": [
+        "Bible"
+      ]
+    },
+    {
+      "id": "topicalStudy.china-outreach-ministries-bilingual-foll-68-pdf",
+      "revision": "84pf4LGDvsOtRABymbtUVo",
+      "title": "China Outreach Ministries Bilingual",
+      "before": [
+        "Praise"
+      ],
+      "after": [
+        "Discipleship"
+      ]
+    },
+    {
+      "id": "topicalStudy.generosity",
+      "revision": "YEngRyA45WR7VQNaN1WWsF",
+      "title": "Generosity",
+      "before": null,
+      "after": [
+        "Generosity"
+      ]
+    },
+    {
+      "id": "topicalStudy.jonah-bible-study",
+      "revision": "YEngRyA45WR7VQNaN1WWsF",
+      "title": "Jonah - Bible study",
+      "before": null,
+      "after": [
+        "Bible"
+      ]
+    },
+    {
+      "id": "topicalStudy.questions-for-fireproof-movie-pptx",
+      "revision": "84pf4LGDvsOtRABymbuOEM",
+      "title": "Questions for Fireproof movie",
+      "before": [
+        "Peace"
+      ],
+      "after": [
+        "Marriage"
+      ]
+    },
+    {
+      "id": "topicalStudy.teaching-on-marriage-by-phil-pdf",
+      "revision": "YEngRyA45WR7VQNaN1WWsF",
+      "title": "Teaching on Marriage by Phil",
+      "before": null,
+      "after": [
+        "Marriage"
+      ]
+    }
+  ]
+}

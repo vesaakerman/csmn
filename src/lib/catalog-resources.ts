@@ -32,7 +32,7 @@ export function mapCatalogResources(
         : "study";
       const text = (key: string) =>
         typeof r[key] === "string" ? r[key].trim() : "";
-      const selectedThemes = normalizeThemes(r.themes);
+      const selectedThemes = normalizeThemes(r.themes, kind);
       const language =
         r.language === "zh" ||
         (!r.language && r.collection === "chinese-worship")
@@ -45,7 +45,7 @@ export function mapCatalogResources(
         language,
         themes: selectedThemes.length
           ? selectedThemes
-          : normalizeThemes(r.tags),
+          : normalizeThemes(r.tags, kind),
         author: text("author") || (kind === "study" ? "CSMN" : ""),
         performer: text("performer"),
         titleEnglish: text("titleEnglish"),

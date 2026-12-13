@@ -16,7 +16,8 @@ import {
   ExternalLink,
 } from "lucide-react";
 import type { Catalog, Resource } from "@/lib/types";
-import { themes, filterResources, mediaEmbed, safeUrl } from "@/lib/utils";
+import { filterResources, mediaEmbed, safeUrl } from "@/lib/utils";
+import { themes, studyThemes } from "@/lib/resource-themes";
 import { useCommunity } from "@/lib/community-store";
 import { Empty, SearchBox, Modal, Field, Confirm } from "./ui";
 export function LibraryView({
@@ -145,7 +146,7 @@ export function LibraryView({
         aria-label="Library filters"
       >
         <div className="section-label">
-          <h2 className="saved-browse-heading">By Themes</h2>
+          <h2 className="saved-browse-heading">By {kind === "study" ? "Topics" : "Themes"}</h2>
           {(theme || letter || count || query || collection) && (
             <button className="text-button" onClick={clear}>
               Clear filters
@@ -153,7 +154,7 @@ export function LibraryView({
           )}
         </div>
         <div className="theme-grid">
-          {themes.map((t, i) => (
+          {(kind === "study" ? studyThemes : themes).map((t, i) => (
             <button
               key={t}
               aria-pressed={theme === t}
@@ -238,7 +239,7 @@ export function LibraryView({
             <div className="resource-table">
               <div className="resource-table-head">
                 <span>{kind === "song" ? "SONG" : "STUDY"}</span>
-                <span>THEMES</span>
+                <span>{kind === "study" ? "TOPICS" : "THEMES"}</span>
                 <span>{kind === "song" ? "LENGTH" : "PLAN"}</span>
                 <span>{kind === "song" ? "SONGWRITER" : "AUTHOR"}</span>
                 <span />

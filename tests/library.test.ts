@@ -119,3 +119,20 @@ test("A primary Chinese title prevents counting both simplified and traditional 
   );
   assert.equal(resources[0].duration, "3:08");
 });
+
+
+test("Study topics map and filter independently from song themes", () => {
+  const resources = mapCatalogResources([
+    { id: "prayer", _type: "topicalStudy", title: "Prayer guide", themes: [" prayer ", "Worship", "Prayer"] },
+    { id: "bible", _type: "study", title: "Jonah", tags: ["bible", "Discipleship"] },
+    { id: "marriage", _type: "study", title: "Marriage", themes: ["Marriage"] },
+    { id: "generosity", _type: "topicalStudy", title: "Generosity", themes: ["Generosity"] },
+    { id: "song", _type: "song", title: "Worship song", themes: ["Worship", "Prayer"] },
+  ]);
+  assert.deepEqual(resources[0].themes, ["Prayer"]);
+  assert.deepEqual(resources[1].themes, ["Bible", "Discipleship"]);
+  assert.deepEqual(resources[4].themes, ["Worship"]);
+  for (const [topic, id] of [["Prayer", "prayer"], ["Bible", "bible"], ["Discipleship", "bible"], ["Marriage", "marriage"], ["Generosity", "generosity"], ["Worship", "song"]]) {
+    assert.deepEqual(filterResources(resources, "", topic, "", "").map((r) => r.id), [id]);
+  }
+});

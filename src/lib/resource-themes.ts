@@ -7,6 +7,14 @@ export const themes = [
   "Praise",
 ];
 
+export const studyThemes = [
+  "Bible",
+  "Prayer",
+  "Generosity",
+  "Discipleship",
+  "Marriage",
+];
+
 export function normalizeSearch(value: string) {
   return value
     .normalize("NFKC")
@@ -15,14 +23,15 @@ export function normalizeSearch(value: string) {
     .trim();
 }
 
-export function normalizeThemes(values: unknown): string[] {
+export function normalizeThemes(values: unknown, kind: "song" | "study" = "song"): string[] {
+  const allowedThemes = kind === "study" ? studyThemes : themes;
   if (!Array.isArray(values)) return [];
   return [
     ...new Set(
       values
         .filter((value): value is string => typeof value === "string")
         .map((value) =>
-          themes.find(
+          allowedThemes.find(
             (theme) => normalizeSearch(theme) === normalizeSearch(value),
           ),
         )
