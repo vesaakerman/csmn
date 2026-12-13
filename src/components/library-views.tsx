@@ -89,6 +89,9 @@ export function LibraryView({
           value={query}
           onChange={(value) => {
             setQuery(value);
+            setTheme("");
+            setLetter("");
+            setCount("");
             setCollection("");
             setShowSaved(false);
           }}
