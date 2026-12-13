@@ -38,6 +38,7 @@ export type CommunityEvent = {
   description: string;
   startsAt: string;
   endsAt?: string;
+  askDietaryNeeds?: boolean;
   location: string;
   category: string;
 };
@@ -120,6 +121,7 @@ export type CommunityState = {
   collectionItems: CollectionItem[];
   contacts: string[];
   registrations: string[];
+  registrationDietaryNeeds?: Record<string, string>;
   discussions: Discussion[];
   replies: Reply[];
   reactions: Reaction[];

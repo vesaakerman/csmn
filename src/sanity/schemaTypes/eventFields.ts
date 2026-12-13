@@ -18,6 +18,11 @@ export const eventFields = () => [
         ? true : "End time must be after the beginning time.";
     }),
   }),
+  defineField({
+    name: "askDietaryNeeds", title: "Ask about dietary needs", type: "boolean",
+    initialValue: false,
+    description: "Show a dietary-needs question when members register for this event. Answers are visible to the member and administrators.",
+  }),
   defineField({ name: "description", title: "Description", type: "text", rows: 6, validation: (r) => r.required() }),
   defineField({ name: "location", title: "Location", type: "string", validation: (r) => r.required() }),
   defineField({

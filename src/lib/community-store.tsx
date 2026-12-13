@@ -18,6 +18,7 @@ type Action =
   | "deleteCollection"
   | "contact"
   | "register"
+  | "registrationDetails"
   | "profile"
   | "discussion"
   | "reply"
@@ -109,10 +110,23 @@ function demoAction(
         ? s.contacts.filter((x) => x !== a.id)
         : [...s.contacts, String(a.id)];
       break;
-    case "register":
-      s.registrations = s.registrations.includes(String(a.id))
-        ? s.registrations.filter((x) => x !== a.id)
-        : [...s.registrations, String(a.id)];
+    case "register": {
+      const eventId = String(a.id);
+      s.registrationDietaryNeeds ??= {};
+      if (s.registrations.includes(eventId)) {
+        s.registrations = s.registrations.filter((x) => x !== eventId);
+        delete s.registrationDietaryNeeds[eventId];
+      } else {
+        s.registrations.push(eventId);
+        s.registrationDietaryNeeds[eventId] = String(a.dietaryNeeds ?? "").trim();
+      }
+      break;
+    }
+    case "registrationDetails":
+      if (s.registrations.includes(String(a.id))) {
+        s.registrationDietaryNeeds ??= {};
+        s.registrationDietaryNeeds[String(a.id)] = String(a.dietaryNeeds ?? "").trim();
+      }
       break;
     case "profile":
       s.profile = {
@@ -264,6 +278,9 @@ async function loadLive(id: string, email: string) {
     collectionItems: data[4],
     contacts: (data[5] || []).map((x: { contact_id: string }) => x.contact_id),
     registrations: (data[6] || []).map((x: { event_id: string }) => x.event_id),
+    registrationDietaryNeeds: Object.fromEntries((data[6] || []).map(
+      (x: { event_id: string; dietary_needs?: string | null }) => [x.event_id, x.dietary_needs || ""],
+    )),
     discussions: data[7],
     replies: data[8],
     reactions: data[9],
@@ -335,11 +352,17 @@ async function liveAction(s: CommunityState, action: Action, a: Args) {
       );
       break;
     case "register":
-      result = await toggle(
-        "registrations",
-        { user_id: uid, event_id: a.id },
-        s.registrations.includes(String(a.id)),
-      );
+      result = s.registrations.includes(String(a.id))
+        ? await db.from("registrations").delete().match({ user_id: uid, event_id: a.id })
+        : await db.from("registrations").insert({
+            user_id: uid, event_id: a.id,
+            ...(a.dietaryNeeds !== undefined ? { dietary_needs: String(a.dietaryNeeds).trim() || null } : {}),
+          });
+      break;
+    case "registrationDetails":
+      result = await db.from("registrations")
+        .update({ dietary_needs: String(a.dietaryNeeds ?? "").trim() || null })
+        .match({ user_id: uid, event_id: a.id }).select("event_id").single();
       break;
     case "profile": {
       const allowed = [
@@ -633,7 +656,7 @@ export function CommunityProvider({ children }: { children: React.ReactNode }) {
         await liveAction(ref.current, action, args);
         await refresh();
         if (
-          ["save", "collection", "collectionItem", "deleteCollection"].includes(
+          ["save", "collection", "collectionItem", "deleteCollection", "register", "registrationDetails"].includes(
             action,
           )
         ) {

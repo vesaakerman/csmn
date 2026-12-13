@@ -56,6 +56,7 @@ export function mapCatalogEvents(
   }
   for (const event of events) {
     const record = records.find((item) => item.id === event.id);
+    event.askDietaryNeeds = record?.askDietaryNeeds === true;
     const end = record?.endsAt;
     if (typeof end === "string" && Date.parse(end) > Date.parse(event.startsAt)) {
       event.endsAt = end;

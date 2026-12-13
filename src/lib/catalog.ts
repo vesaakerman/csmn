@@ -20,7 +20,7 @@ export async function getCatalog(): Promise<Catalog> {
     const result = await client.fetch(
       `{
  "resources": *[_type in ["song","study","video","topicalStudy"] && !(_id in path("drafts.**"))]{"id":_id,_type,title,titleEnglish,titleChinese,language,themes,tags,author,performer,description,searchTerms,duration,days,lyrics,lyricsUrl,metadataSources,content,videoUrl,collection,"audioUrl":audio.asset->url,"fileUrl":file.asset->url},
- "events": *[_type in ["communityEvent","discoverLifeDate"] && !(_id in path("drafts.**"))]{"id":_id,_type,date,title,description,startsAt,endsAt,location,category}
+ "events": *[_type in ["communityEvent","discoverLifeDate"] && !(_id in path("drafts.**"))]{"id":_id,_type,date,title,description,startsAt,endsAt,location,category,askDietaryNeeds}
  }`,
       {},
       { cache: "no-store" },

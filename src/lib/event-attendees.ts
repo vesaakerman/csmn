@@ -4,6 +4,7 @@ export type EventAttendee = {
   last_name: string;
   email: string;
   registered_at: string;
+  dietary_needs?: string | null;
 };
 export type EventRegistrations = { total: number; attendees: EventAttendee[] };
 
@@ -15,8 +16,8 @@ function csvCell(value: string) {
 }
 export function registrationsCsv(rows: EventAttendee[]): string {
   const records = [
-    ["First name", "Last name", "Email", "Registered at (UTC)"],
-    ...rows.map((row) => [row.first_name, row.last_name, row.email, new Date(row.registered_at).toISOString()]),
+    ["First name", "Last name", "Email", "Dietary needs", "Registered at (UTC)"],
+    ...rows.map((row) => [row.first_name, row.last_name, row.email, row.dietary_needs || "", new Date(row.registered_at).toISOString()]),
   ];
   return "\uFEFF" + records.map((row) => row.map(csvCell).join(",")).join("\r\n") + "\r\n";
 }

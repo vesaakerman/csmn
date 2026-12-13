@@ -3792,3 +3792,15 @@ hr {
   .library-browse-filters .theme { font-size: 12px; padding: 10px 5px; }
   .library-browse-filters .alphabet-row button { padding: 5px; }
 }
+
+/* Give event organisers space to read names, contact details and meal requests. */
+.modal.modal-wide { width: min(1100px, calc(100vw - 32px)); }
+.registration-table { min-width: 800px; }
+.registration-table th:first-child { width: 20%; }
+.registration-table th:nth-child(2) { width: 26%; }
+.registration-table td:first-child { min-width: 160px; }
+.registration-table td:nth-child(2) { min-width: 230px; }
+.registration-table th { white-space: nowrap; }
+.registration-table td:last-child { white-space: nowrap; }
+.registration-table .registration-dietary { min-width: 180px; white-space: pre-wrap; }
+.registration-cancel { margin-right: auto; }

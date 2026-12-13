@@ -40,11 +40,12 @@ export function EventRegistrationList({ event, revision }: { event: CommunityEve
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Download failed."); }
     finally { setExporting(false); }
   }
+  const showDietaryNeeds = event.askDietaryNeeds || data?.attendees.some((person) => person.dietary_needs);
   return <>
     <button className="button full-width event-registration-button" onClick={() => setOpen(true)}>
       <Users size={17} /> View registrations{count !== null ? ` (${count})` : ""}
     </button>
-    {open && <Modal title={`Registrations · ${event.title}`} onClose={() => setOpen(false)}>
+    {open && <Modal wide title={`Registrations · ${event.title}`} onClose={() => setOpen(false)}>
       <div className="registration-actions">
         <strong>{data ? `${data.total} ${data.total === 1 ? "registration" : "registrations"}` : "Attendees"}</strong>
         <button className="button" disabled={loading} onClick={() => setRefresh((n) => n + 1)}><RefreshCw size={16} /> Refresh</button>
@@ -53,11 +54,12 @@ export function EventRegistrationList({ event, revision }: { event: CommunityEve
       <p>{new Intl.DateTimeFormat("en-GB", { dateStyle: "long", timeStyle: "short", timeZone: "Europe/Amsterdam" }).format(new Date(event.startsAt))} · {event.location}</p>
       {error && <p role="alert">{error}</p>}
       {loading && <p role="status">Loading registrations…</p>}
-      {data && (data.attendees.length ? <div className="registration-table-wrap"><table className="registration-table">
-        <thead><tr><th>Name</th><th>Email</th><th>Registered</th></tr></thead>
+      {data && (data.attendees.length ? <div className="registration-table-wrap" role="region" aria-label="Event registrations" tabIndex={0}><table className="registration-table">
+        <thead><tr><th>Name</th><th>Email</th>{showDietaryNeeds && <th>Dietary needs</th>}<th>Registered</th></tr></thead>
         <tbody>{data.attendees.map((person) => <tr key={person.user_id}>
           <td>{`${person.first_name} ${person.last_name}`.trim() || "Name not provided"}</td>
           <td>{person.email || "—"}</td>
+          {showDietaryNeeds && <td className="registration-dietary">{person.dietary_needs || "Not specified"}</td>}
           <td>{new Intl.DateTimeFormat("en-GB", { dateStyle: "medium", timeStyle: "short", timeZone: "Europe/Amsterdam" }).format(new Date(person.registered_at))}</td>
         </tr>)}</tbody>
       </table></div> : <p>No one has registered for this event yet.</p>)}

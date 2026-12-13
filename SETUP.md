@@ -92,7 +92,9 @@ References: [Supabase password authentication](https://supabase.com/docs/guides/
 
 ### Administrator event registration lists
 
-After the password-account and member-role migrations, run `supabase/migrations/20261211162415_event_attendees.sql` once in the Supabase SQL editor. No extra API keys are needed.
+After the password-account and member-role migrations, run `supabase/migrations/20261213130343_event_dietary_needs.sql` once in the Supabase SQL editor before deploying the dietary-needs update. It adds the nullable answer column and creates/updates the administrator registration-list functions, including for projects that already applied the earlier event-attendees SQL. Existing registrations are preserved. No extra API keys are needed.
+
+In Sanity → Events, enable **Ask about dietary needs** on events where food is provided and publish the event. The question is off by default. Members can leave the answer blank, or edit it later under **Registered · manage**. Answers are event-specific, visible only to the member and administrators, included in the registration CSV, and deleted when the registration is cancelled. Turning the question off stops asking new registrants but preserves existing answers for organisers and their authors.
 
 CSMN administrators see **View registrations (count)** on each event in the Events page, including past events when **Include past events** is selected. The dialog lists attendees’ names, account email addresses, and registration dates. It fetches current registrations when opened; **Refresh** reloads them, and **Download CSV** exports a fresh list. Cancellations disappear from subsequent reads. Account emails are used for contacting registrants; this does not change profile-sharing preferences elsewhere.
 

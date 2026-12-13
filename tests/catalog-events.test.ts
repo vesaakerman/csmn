@@ -19,7 +19,7 @@ test("Discover Life dates and community events share one chronological list and 
   assert.deepEqual(events.map((event) => event.id), [
     "existing-evening", "community-dinner", "later-evening",
   ]);
-  assert.deepEqual(events[1], community);
+  assert.deepEqual(events[1], { ...community, askDietaryNeeds: false });
   assert.equal(events[0].title, "Discover Life evening");
   assert.equal(events[0].location, "CSMN Home");
   assert.equal(events[0].startsAt, "2026-12-17T17:00:00.000Z");
@@ -70,4 +70,18 @@ test("Existing event titles and schedules are editable; optional end times are v
   assert.equal(events[0].location, "New venue");
   assert.equal(events[1].endsAt, undefined);
   assert.equal(events[2].endsAt, undefined);
+});
+
+
+test("Dietary question is opt-in for both current and legacy events", () => {
+  const events = mapCatalogEvents([
+    { id: "off", _type: "communityEvent", startsAt: "2027-01-02T18:00:00Z" },
+    { id: "on", _type: "communityEvent", startsAt: "2027-01-02T18:00:00Z", askDietaryNeeds: true },
+    { id: "legacy", _type: "discoverLifeDate", date: "2027-01-03", askDietaryNeeds: true },
+    { id: "false", _type: "communityEvent", startsAt: "2027-01-02T18:00:00Z", askDietaryNeeds: "true" },
+  ]);
+  assert.equal(events.find((e) => e.id === "off")?.askDietaryNeeds, false);
+  assert.equal(events.find((e) => e.id === "on")?.askDietaryNeeds, true);
+  assert.equal(events.find((e) => e.id === "legacy")?.askDietaryNeeds, true);
+  assert.equal(events.find((e) => e.id === "false")?.askDietaryNeeds, false);
 });

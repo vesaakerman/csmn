@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { EventRegistrationList } from "./event-registrations";
+import { EventRegistrationForm } from "./event-registration-form";
 import Link from "next/link";
 import {
   BookOpen,
@@ -355,7 +356,7 @@ export function EventsView({
                       : "Join this event"}
                 </button>
                 {!isDemo && state?.profile.role === "administrator" && (
-                  <EventRegistrationList key={`${e.id}-${state.profile.id}`} event={e} revision={state.registrations.join(",")} />
+                  <EventRegistrationList key={`${e.id}-${state.profile.id}`} event={e} revision={JSON.stringify([state.registrations, state.registrationDietaryNeeds])} />
                 )}
               </div>
             </article>
@@ -381,25 +382,12 @@ export function EventsView({
         </Empty>
       )}
       {event && (
-        <Confirm
-          title={joined ? "Cancel your registration?" : `Join ${event.title}?`}
-          body={
-            joined
-              ? "You can register again if your plans change."
-              : `${dayLabel(event.startsAt)} · ${event.location}. ${isDemo ? "This is a demo registration; no organiser will be notified." : "Your registration will be saved to your account."}`
-          }
-          busy={busy}
+        <EventRegistrationForm
+          key={event.id}
+          event={event}
+          joined={!!joined}
+          initialDietaryNeeds={state?.registrationDietaryNeeds?.[event.id] || ""}
           onClose={() => setSelected(null)}
-          onConfirm={async () => {
-            if (
-              await act(
-                "register",
-                { id: event.id },
-                joined ? "Registration cancelled" : "You’re registered",
-              )
-            )
-              setSelected(null);
-          }}
         />
       )}
     </>
